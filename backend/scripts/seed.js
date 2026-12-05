@@ -27,7 +27,7 @@ async function main() {
   const rami = await mk('Rami Trabelsi', 'rami@demo.tn', { specialty: 'Engineering', level: 'Year 2', birthDate: years(21) });
   const lina = await mk('Lina Mansour', 'lina@demo.tn', { specialty: 'Engineering', level: 'Year 2', birthDate: years(20) });
   const karim = await mk('Karim Ben Salah', 'karim@demo.tn', { specialty: 'Engineering', level: 'Year 2', birthDate: years(21) });
-  await User.create({ fullName: 'Demo Owner', email: 'owner@demo.tn', passwordHash, role: 'OWNER', phone: '+216 20 000 000' });
+  await User.create({ fullName: 'Demo Owner', email: 'owner@demo.tn', passwordHash, role: 'OWNER', phone: '+216 20 000 000', birthDate: years(35) });
 
   const library = await Spot.create({
     name: 'Demo Library El Manar',

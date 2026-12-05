@@ -116,9 +116,14 @@ To build an Android file you can install, run `flutter build apk --release`. The
 Messages are saved with a normal `POST`. While a chat is open, the app asks `GET /messages?after=<last id>` every 3 seconds. This is the easiest approach to understand and debug. The cost is a delay of up to 3 seconds, which is fine for study chat.
 
 - **Group chat:** every group gets one automatically.
-- **Friend chat:** works only between friends.
+- **Friend chat:** works only between friends. Students have a **Friends** tab: send or accept requests, and tap a friend to chat. Tapping a member in a group (or a name in a group chat) opens their profile with **Add friend**.
 - **Files and images:** both can be sent (up to 10 MB).
 - **WhatsApp:** a group admin can also add a WhatsApp group link, which only members can see.
+
+### Accounts: 18+ only, and anyone can delete their account
+- **Age:** the birth date is required for students and owners at sign-up. Anyone under 18 gets "You must be 18 or older" (checked in the app and on the server, also when editing the profile).
+- **Delete my account** (Profile, asks for the password): groups the user created are deleted with their chat, they leave other groups, friendships and private chats are removed, their documents are deleted, and their old group messages show as "Deleted user". An owner's spots stay in the app without an owner.
+- **Group admin** can delete the group, and an **uploader** can delete their own document (both ask for confirmation).
 
 ### Spots: scraping only, no RNE
 - **Sources:**

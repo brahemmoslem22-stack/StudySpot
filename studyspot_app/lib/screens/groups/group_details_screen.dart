@@ -3,9 +3,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api.dart';
 import '../../models/models.dart';
+import '../../session.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../chat/chat_screen.dart';
+import '../friends/student_sheet.dart';
 import '../materials/materials_screen.dart';
 import '../spots/spot_details_screen.dart';
 import 'join_requests_screen.dart';
@@ -105,8 +107,9 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                     InfoRow(icon: Icons.people_outline, title: '${g.memberCount} of ${g.maxMembers} members', subtitle: ages),
                     const SizedBox(height: 20),
                     const Text('Members', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 12),
-                    _MemberStack(members: g.members),
+                    const Text('Tap a member to see their profile and add them as a friend', style: TextStyle(color: AppColors.muted, fontSize: 13)),
+                    const SizedBox(height: 8),
+                    for (final m in g.members) _MemberRow(member: m, isAdmin: m.id == g.creatorId),
                     const SizedBox(height: 20),
                     AppCard(
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MaterialsScreen(standalone: true, specialtyHint: g.specialty))),
@@ -153,6 +156,15 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                   ),
                   const SizedBox(height: 10),
                 ],
+                if (g.isAdmin) ...[
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: AppColors.errorText),
+                    onPressed: () => _leaveOrDelete(g),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Delete group'),
+                  ),
+                  const SizedBox(height: 6),
+                ],
                 if (g.isMember)
                   FilledButton(
                     onPressed: g.conversationId == null
@@ -186,34 +198,27 @@ class _HeaderPill extends StatelessWidget {
       );
 }
 
-/// Overlapping circles with initials, "+N" at the end.
-class _MemberStack extends StatelessWidget {
-  const _MemberStack({required this.members});
-  final List<GroupMember> members;
+/// One member: avatar, name, "Admin" for the creator. Tap to see the profile (and add as a friend).
+class _MemberRow extends StatelessWidget {
+  const _MemberRow({required this.member, required this.isAdmin});
+  final GroupMember member;
+  final bool isAdmin;
   @override
   Widget build(BuildContext context) {
-    const shown = 4;
-    final visible = members.take(shown).toList();
-    final extra = members.length - visible.length;
-    final count = visible.length + (extra > 0 ? 1 : 0);
-    return SizedBox(
-      height: 48,
-      width: count * 38.0 + 10,
-      child: Stack(children: [
-        for (var i = 0; i < visible.length; i++)
-          Positioned(left: i * 38.0, child: Container(decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white), padding: const EdgeInsets.all(2), child: InitialsAvatar(visible[i].fullName, size: 44, circle: true))),
-        if (extra > 0)
-          Positioned(
-            left: visible.length * 38.0,
-            child: Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: AppColors.border)),
-              child: Text('+$extra', style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-          ),
-      ]),
+    final me = member.id == session.user?.id;
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: me ? null : () => showStudentSheet(context, userId: member.id, name: member.fullName),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          InitialsAvatar(member.fullName, size: 44, circle: true),
+          const SizedBox(width: 12),
+          Expanded(child: Text(me ? '${member.fullName} (you)' : member.fullName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+          if (isAdmin) const Pill('Admin', background: AppColors.sun, bold: true),
+          if (!me) const Icon(Icons.chevron_right, color: AppColors.muted),
+        ]),
+      ),
     );
   }
 }
