@@ -33,15 +33,15 @@ class _FindGroupScreenState extends State<FindGroupScreen> {
   }
 
   void _reload() {
-    setState(
-      () => _future = fetchGroups(
+    setState(() {
+      _future = fetchGroups(
         _filters,
         q: _search.text,
         tab: _tab,
         lat: _lat,
         lng: _lng,
-      ),
-    );
+      );
+    });
   }
 
   Future<void> _setTab(String tab) async {
