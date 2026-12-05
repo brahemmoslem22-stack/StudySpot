@@ -12,7 +12,10 @@ void main() {
 
   test('scheduleText joins days like the design', () {
     expect(scheduleText([1, 3], '17:00', '19:00'), 'Mon & Wed, 5 PM – 7 PM');
-    expect(scheduleText([1, 3, 5], '10:00', '12:00'), 'Mon, Wed & Fri, 10 AM – 12 PM');
+    expect(
+      scheduleText([1, 3, 5], '10:00', '12:00'),
+      'Mon, Wed & Fri, 10 AM – 12 PM',
+    );
   });
 
   test('fileSize is readable', () {

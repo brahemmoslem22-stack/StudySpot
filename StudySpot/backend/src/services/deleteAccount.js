@@ -18,13 +18,18 @@ const { deleteFile } = require('../middleware/upload');
 
 /** Deletes conversations and all their messages, including attached files. */
 async function deleteConversations(filter) {
-  const convs = await Conversation.find(filter).select('_id');
-  const ids = convs.map((c) => c._id);
-  if (!ids.length) return;
-  const withFiles = await Message.find({ conversationId: { $in: ids }, 'attachment.fileName': { $exists: true } }).select('attachment.fileName');
-  withFiles.forEach((m) => deleteFile(m.attachment.fileName));
-  await Message.deleteMany({ conversationId: { $in: ids } });
-  await Conversation.deleteMany({ _id: { $in: ids } });
+  const conversations = await Conversation.find(filter).select('_id');
+  const conversationIds = conversations.map((conversation) => conversation._id);
+  if (!conversationIds.length) return;
+
+  const messagesWithAttachments = await Message.find({
+    conversationId: { $in: conversationIds },
+    'attachment.fileName': { $exists: true },
+  }).select('attachment.fileName');
+  messagesWithAttachments.forEach((message) => deleteFile(message.attachment.fileName));
+
+  await Message.deleteMany({ conversationId: { $in: conversationIds } });
+  await Conversation.deleteMany({ _id: { $in: conversationIds } });
 }
 
 /** Deletes a study group with its chat and join requests. */
@@ -38,8 +43,8 @@ async function deleteAccount(user) {
   const userId = user._id;
 
   // Study groups
-  const created = await Group.find({ creatorId: userId });
-  for (const group of created) await deleteGroup(group);
+  const groupsCreatedByUser = await Group.find({ creatorId: userId });
+  for (const group of groupsCreatedByUser) await deleteGroup(group);
   await Group.updateMany({ memberIds: userId }, { $pull: { memberIds: userId } });
   await Conversation.updateMany({ type: 'GROUP', memberIds: userId }, { $pull: { memberIds: userId } });
   await JoinRequest.deleteMany({ studentId: userId });
@@ -49,8 +54,8 @@ async function deleteAccount(user) {
   await deleteConversations({ type: 'DIRECT', memberIds: userId });
 
   // Documents
-  const docs = await Document.find({ uploaderId: userId }).select('+fileName');
-  docs.forEach((d) => deleteFile(d.fileName));
+  const uploadedDocuments = await Document.find({ uploaderId: userId }).select('+fileName');
+  uploadedDocuments.forEach((document) => deleteFile(document.fileName));
   await Document.deleteMany({ uploaderId: userId });
 
   // Owner: release spots, forget pending claim codes

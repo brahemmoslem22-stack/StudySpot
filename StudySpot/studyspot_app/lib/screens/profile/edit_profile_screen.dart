@@ -32,7 +32,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _save() async {
-    if (_birthDate != null && ageOn(_birthDate!) < minAge) return setState(() => _error = ageError);
+    if (_birthDate != null && ageOn(_birthDate!) < minAge) {
+      return setState(() => _error = ageError);
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -43,7 +45,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'bio': _bio.text.trim(),
         if (_birthDate != null) 'birthDate': birthDateParam(_birthDate!),
         if (u.isOwner) 'phone': _phone.text.trim(),
-        if (!u.isOwner) ...{'city': _city.text.trim(), 'specialty': _specialty, 'level': _level},
+        if (!u.isOwner) ...{
+          'city': _city.text.trim(),
+          'specialty': _specialty,
+          'level': _level,
+        },
       });
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (e) {
@@ -58,65 +64,99 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final c = _catalog;
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-          const TitleBar('Edit profile'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const FieldLabel('Full name'),
-              TextField(controller: _name),
-              const FieldLabel('Birth date'),
-              OutlinedButton(
-                onPressed: () async {
-                  final now = DateTime.now();
-                  final d = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(now.year - 19), firstDate: DateTime(now.year - 80), lastDate: now);
-                  if (d != null) {
-                    setState(() {
-                      _birthDate = d;
-                      _error = ageOn(d) < minAge ? ageError : null;
-                    });
-                  }
-                },
-                child: Text(_birthDate == null ? 'Choose a date' : '${_birthDate!.day}/${_birthDate!.month}/${_birthDate!.year}'),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            const TitleBar('Edit profile'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const FieldLabel('Full name'),
+                  TextField(controller: _name),
+                  const FieldLabel('Birth date'),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final now = DateTime.now();
+                      final d = await showDatePicker(
+                        context: context,
+                        initialDate: _birthDate ?? DateTime(now.year - 19),
+                        firstDate: DateTime(now.year - 80),
+                        lastDate: now,
+                      );
+                      if (d != null) {
+                        setState(() {
+                          _birthDate = d;
+                          _error = ageOn(d) < minAge ? ageError : null;
+                        });
+                      }
+                    },
+                    child: Text(
+                      _birthDate == null
+                          ? 'Choose a date'
+                          : '${_birthDate!.day}/${_birthDate!.month}/${_birthDate!.year}',
+                    ),
+                  ),
+                  if (!u.isOwner && c != null) ...[
+                    const FieldLabel('Specialty and level'),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue:
+                                c.groupSpecialties.contains(_specialty)
+                                ? _specialty
+                                : null,
+                            isExpanded: true,
+                            hint: const Text('Specialty'),
+                            items: [
+                              for (final s in c.groupSpecialties)
+                                DropdownMenuItem(value: s, child: Text(s)),
+                            ],
+                            onChanged: (v) => setState(() => _specialty = v),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: c.groupLevels.contains(_level)
+                                ? _level
+                                : null,
+                            isExpanded: true,
+                            hint: const Text('Level'),
+                            items: [
+                              for (final l in c.groupLevels)
+                                DropdownMenuItem(value: l, child: Text(l)),
+                            ],
+                            onChanged: (v) => setState(() => _level = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const FieldLabel('City'),
+                    TextField(controller: _city),
+                  ],
+                  if (u.isOwner) ...[
+                    const FieldLabel('Phone'),
+                    TextField(
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                    ),
+                  ],
+                  const FieldLabel('About me'),
+                  TextField(controller: _bio, maxLines: 4),
+                  FieldError(_error),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: _saving ? null : _save,
+                    child: Text(_saving ? 'Saving…' : 'Save'),
+                  ),
+                ],
               ),
-              if (!u.isOwner && c != null) ...[
-                const FieldLabel('Specialty and level'),
-                Row(children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      initialValue: c.groupSpecialties.contains(_specialty) ? _specialty : null,
-                      isExpanded: true,
-                      hint: const Text('Specialty'),
-                      items: [for (final s in c.groupSpecialties) DropdownMenuItem(value: s, child: Text(s))],
-                      onChanged: (v) => setState(() => _specialty = v),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      initialValue: c.groupLevels.contains(_level) ? _level : null,
-                      isExpanded: true,
-                      hint: const Text('Level'),
-                      items: [for (final l in c.groupLevels) DropdownMenuItem(value: l, child: Text(l))],
-                      onChanged: (v) => setState(() => _level = v),
-                    ),
-                  ),
-                ]),
-                const FieldLabel('City'),
-                TextField(controller: _city),
-              ],
-              if (u.isOwner) ...[
-                const FieldLabel('Phone'),
-                TextField(controller: _phone, keyboardType: TextInputType.phone),
-              ],
-              const FieldLabel('About me'),
-              TextField(controller: _bio, maxLines: 4),
-              FieldError(_error),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'Saving…' : 'Save')),
-            ]),
-          ),
-        ]),
+            ),
+          ],
+        ),
       ),
     );
   }

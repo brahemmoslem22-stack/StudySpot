@@ -24,8 +24,14 @@ class StudySpotApp extends StatelessWidget {
       home: ListenableBuilder(
         listenable: session,
         builder: (context, _) {
-          if (session.loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-          return session.loggedIn ? HomeShell(key: ValueKey(session.user!.id)) : const WelcomeScreen();
+          if (session.loading) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return session.loggedIn
+              ? HomeShell(key: ValueKey(session.user!.id))
+              : const WelcomeScreen();
         },
       ),
     );

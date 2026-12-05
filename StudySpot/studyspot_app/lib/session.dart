@@ -28,7 +28,10 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> login(String email, String password) async {
-    final res = await api.post('/auth/login', {'email': email, 'password': password});
+    final res = await api.post('/auth/login', {
+      'email': email,
+      'password': password,
+    });
     await _signedIn(res);
   }
 
@@ -56,7 +59,8 @@ class Session extends ChangeNotifier {
   }
 
   /// Exams, tracks, subjects and group choices (downloaded once).
-  Future<Catalog> catalog() async => _catalog ??= Catalog.fromJson(await api.get('/catalog'));
+  Future<Catalog> catalog() async =>
+      _catalog ??= Catalog.fromJson(await api.get('/catalog'));
 }
 
 final session = Session();

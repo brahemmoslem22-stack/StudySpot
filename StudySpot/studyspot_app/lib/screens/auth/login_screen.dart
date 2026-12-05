@@ -36,29 +36,49 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-          const TitleBar('Log in'),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const FieldLabel('Email'),
-              TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(hintText: 'you@email.com')),
-              const FieldLabel('Password'),
-              TextField(
-                controller: _password,
-                obscureText: _hide,
-                decoration: InputDecoration(
-                  hintText: 'Your password',
-                  suffixIcon: IconButton(icon: Icon(_hide ? Icons.visibility : Icons.visibility_off), onPressed: () => setState(() => _hide = !_hide)),
-                ),
-                onSubmitted: (_) => _submit(),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            const TitleBar('Log in'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const FieldLabel('Email'),
+                  TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      hintText: 'you@email.com',
+                    ),
+                  ),
+                  const FieldLabel('Password'),
+                  TextField(
+                    controller: _password,
+                    obscureText: _hide,
+                    decoration: InputDecoration(
+                      hintText: 'Your password',
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _hide ? Icons.visibility : Icons.visibility_off,
+                        ),
+                        onPressed: () => setState(() => _hide = !_hide),
+                      ),
+                    ),
+                    onSubmitted: (_) => _submit(),
+                  ),
+                  FieldError(_error),
+                  const SizedBox(height: 28),
+                  FilledButton(
+                    onPressed: _loading ? null : _submit,
+                    child: Text(_loading ? 'Logging in…' : 'Log in'),
+                  ),
+                ],
               ),
-              FieldError(_error),
-              const SizedBox(height: 28),
-              FilledButton(onPressed: _loading ? null : _submit, child: Text(_loading ? 'Logging in…' : 'Log in')),
-            ]),
-          ),
-        ]),
+            ),
+          ],
+        ),
       ),
     );
   }
