@@ -57,7 +57,7 @@ You need **Node.js 22+** and **MongoDB** (install MongoDB Community, or use a fr
 cd backend
 npm install
 cp .env.example .env      # then open .env and fill it in (see below)
-npm run seed              # optional: demo accounts and groups, plus real Tunis coworking spaces
+npm run seed              # optional: demo accounts and groups, plus real Tunis coworking spaces, cafés and libraries
 npm run dev               # starts on http://localhost:4000 and restarts when you edit src/
 ```
 

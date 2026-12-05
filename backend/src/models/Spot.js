@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 // A place to study: coworking space, café or library.
 // Spots come from web scraping (source = OSM or WORKIN), from our checked list of
-// real coworking spaces (source = CURATED, see src/data/coworkingSpaces.js) or are added by an owner.
+// real study spots (source = CURATED, see src/data/realSpots.js) or are added by an owner.
 const spotSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
