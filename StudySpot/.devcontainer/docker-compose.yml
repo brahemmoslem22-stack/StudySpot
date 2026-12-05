@@ -1,0 +1,18 @@
+# Two small machines that run together in GitHub Codespaces:
+#  - "app": where the code, Node.js and Flutter live
+#  - "mongo": the MongoDB database (the app reaches it at mongodb://mongo:27017)
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
