@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ageOn } = require('../services/age');
 
 // A person using the app. The role is chosen at sign-up and never changes:
 //  - STUDENT: spots, groups, chat, friends, documents
@@ -28,8 +29,7 @@ userSchema.index({ fullName: 'text' });
 // Age in years, or null when the birth date is unknown.
 userSchema.methods.age = function age() {
   if (!this.birthDate) return null;
-  const diff = Date.now() - this.birthDate.getTime();
-  return Math.floor(diff / (365.25 * 24 * 3600 * 1000));
+  return ageOn(this.birthDate);
 };
 
 // What other people may see about a user. Never send the password hash or email.

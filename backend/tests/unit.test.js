@@ -131,3 +131,15 @@ test('file type is detected from the content, not the name', () => {
   assert.strictEqual(detectType(Buffer.from([0xff, 0xd8, 0xff, 0xe0])).mime, 'image/jpeg');
   assert.strictEqual(detectType(Buffer.from('MZ executable')), null);
 });
+
+test('age: counted in full calendar years, 18 is the minimum', () => {
+  const { ageOn, parseBirthDate, MIN_AGE } = require('../src/services/age');
+  const now = new Date('2026-12-05T10:00:00Z');
+  assert.strictEqual(ageOn('2008-12-05', now), 18); // 18th birthday today
+  assert.strictEqual(ageOn('2008-12-06', now), 17); // tomorrow
+  assert.strictEqual(ageOn('2000-02-29', now), 26);
+  assert.strictEqual(MIN_AGE, 18);
+  assert.strictEqual(parseBirthDate(''), null);
+  assert.strictEqual(parseBirthDate('not a date'), null);
+  assert.strictEqual(parseBirthDate('2999-01-01'), null);
+});

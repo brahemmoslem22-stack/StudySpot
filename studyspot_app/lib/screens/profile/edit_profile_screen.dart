@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../age.dart';
 import '../../api/api.dart';
 import '../../models/models.dart';
 import '../../session.dart';
@@ -31,6 +32,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _save() async {
+    if (_birthDate != null && ageOn(_birthDate!) < minAge) return setState(() => _error = ageError);
     setState(() {
       _saving = true;
       _error = null;
@@ -39,8 +41,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       await session.updateProfile({
         'fullName': _name.text.trim(),
         'bio': _bio.text.trim(),
+        if (_birthDate != null) 'birthDate': birthDateParam(_birthDate!),
         if (u.isOwner) 'phone': _phone.text.trim(),
-        if (!u.isOwner) ...{'city': _city.text.trim(), 'specialty': _specialty, 'level': _level, 'birthDate': _birthDate?.toIso8601String()},
+        if (!u.isOwner) ...{'city': _city.text.trim(), 'specialty': _specialty, 'level': _level},
       });
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (e) {
@@ -62,6 +65,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const FieldLabel('Full name'),
               TextField(controller: _name),
+              const FieldLabel('Birth date'),
+              OutlinedButton(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final d = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(now.year - 19), firstDate: DateTime(now.year - 80), lastDate: now);
+                  if (d != null) {
+                    setState(() {
+                      _birthDate = d;
+                      _error = ageOn(d) < minAge ? ageError : null;
+                    });
+                  }
+                },
+                child: Text(_birthDate == null ? 'Choose a date' : '${_birthDate!.day}/${_birthDate!.month}/${_birthDate!.year}'),
+              ),
               if (!u.isOwner && c != null) ...[
                 const FieldLabel('Specialty and level'),
                 Row(children: [
@@ -85,15 +102,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
                 ]),
-                const FieldLabel('Birth date'),
-                OutlinedButton(
-                  onPressed: () async {
-                    final now = DateTime.now();
-                    final d = await showDatePicker(context: context, initialDate: _birthDate ?? DateTime(now.year - 19), firstDate: DateTime(now.year - 80), lastDate: DateTime(now.year - 10));
-                    if (d != null) setState(() => _birthDate = d);
-                  },
-                  child: Text(_birthDate == null ? 'Choose a date' : '${_birthDate!.day}/${_birthDate!.month}/${_birthDate!.year}'),
-                ),
                 const FieldLabel('City'),
                 TextField(controller: _city),
               ],

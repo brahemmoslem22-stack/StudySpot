@@ -12,6 +12,7 @@ import '../../models/models.dart';
 import '../../session.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../friends/student_sheet.dart';
 
 /// A chat (group or friend). New messages arrive by asking the server every few seconds.
 class ChatScreen extends StatefulWidget {
@@ -152,7 +153,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               final m = _messages[i];
                               final mine = m.senderId == me;
                               final showName = !mine && (i == 0 || _messages[i - 1].senderId != m.senderId);
-                              return _Bubble(message: m, mine: mine, showName: showName, onOpenFile: () => _openFile(m));
+                              return _Bubble(message: m, mine: mine, showName: showName, onOpenFile: () => _openFile(m), onTapName: () => showStudentSheet(context, userId: m.senderId, name: m.senderName));
                             },
                           ),
           ),
@@ -190,11 +191,12 @@ class _ChatScreenState extends State<ChatScreen> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, required this.mine, required this.showName, required this.onOpenFile});
+  const _Bubble({required this.message, required this.mine, required this.showName, required this.onOpenFile, required this.onTapName});
   final ChatMessage message;
   final bool mine;
   final bool showName;
   final VoidCallback onOpenFile;
+  final VoidCallback onTapName; // opens the sender's profile (add friend)
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +219,11 @@ class _Bubble extends StatelessWidget {
           ),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (showName) Text(message.senderName, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.forName(message.senderName) == AppColors.sun ? AppColors.sunDark : AppColors.forName(message.senderName), fontSize: 13)),
+          if (showName)
+            GestureDetector(
+              onTap: onTapName,
+              child: Text(message.senderName, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.forName(message.senderName) == AppColors.sun ? AppColors.sunDark : AppColors.forName(message.senderName), fontSize: 13)),
+            ),
           if (a != null && a.kind == 'IMAGE')
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 4),

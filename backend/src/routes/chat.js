@@ -21,8 +21,9 @@ function toMessage(m) {
   return {
     id: String(m._id),
     conversationId: String(m.conversationId),
-    senderId: String(m.senderId._id || m.senderId),
-    senderName: m.senderId.fullName || null,
+    // senderId is null after populate when the sender deleted their account
+    senderId: m.senderId ? String(m.senderId._id || m.senderId) : 'deleted',
+    senderName: m.senderId ? m.senderId.fullName || null : 'Deleted user',
     text: m.text,
     attachment: m.attachment && m.attachment.kind
       ? { kind: m.attachment.kind, name: m.attachment.originalName, mimeType: m.attachment.mimeType, size: m.attachment.size }

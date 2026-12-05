@@ -114,6 +114,7 @@ class StudyGroup {
         maxMembers = _i(j['maxMembers']) ?? 0,
         memberCount = _i(j['memberCount']) ?? 0,
         members = (j['members'] as List? ?? []).map((m) => GroupMember(_s(m['id']), _s(m['fullName']))).toList(),
+        creatorId = _s(j['creatorId']),
         ageMin = _i(j['ageRange']?['min']),
         ageMax = _i(j['ageRange']?['max']),
         isMember = j['isMember'] == true,
@@ -132,6 +133,7 @@ class StudyGroup {
   final DateTime? nextSession;
   final int maxMembers, memberCount, pendingRequests;
   final List<GroupMember> members;
+  final String creatorId;
   final int? ageMin, ageMax, match;
   final String? myRequestStatus, conversationId;
   final double? distanceKm;
@@ -213,10 +215,11 @@ class StudyDocument {
         status = _s(j['status']),
         checkReasons = _list(j['check']?['reasons']),
         checkMethod = _s(j['check']?['method']),
+        uploaderId = _s(j['uploader']?['id']),
         uploaderName = _s(j['uploader']?['fullName']),
         downloadCount = _i(j['downloadCount']) ?? 0,
         createdAt = _date(j['createdAt']);
-  final String id, title, description, exam, track, year, subject, subjectName, type, originalName, mimeType, status, checkMethod, uploaderName;
+  final String id, title, description, exam, track, year, subject, subjectName, type, originalName, mimeType, status, checkMethod, uploaderId, uploaderName;
   final int? sessionYear;
   final int size, downloadCount;
   final List<String> checkReasons;

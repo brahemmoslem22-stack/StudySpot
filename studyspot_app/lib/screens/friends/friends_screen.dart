@@ -4,7 +4,8 @@ import '../../api/api.dart';
 import '../../models/models.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../chat/chat_screen.dart';
+import '../chat/conversations_screen.dart';
+import 'student_sheet.dart';
 
 class _FriendsData {
   _FriendsData(Map<String, dynamic> j)
@@ -16,8 +17,10 @@ class _FriendsData {
   final List<AppUser> sent;
 }
 
+/// Friends tab: my friends (tap one to chat), requests, and search to add classmates.
 class FriendsScreen extends StatefulWidget {
-  const FriendsScreen({super.key});
+  const FriendsScreen({super.key, this.asTab = false});
+  final bool asTab; // shown in the bottom bar: no back button
   @override
   State<FriendsScreen> createState() => _FriendsScreenState();
 }
@@ -34,13 +37,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     setState(() => _results = (res['users'] as List).map((u) => AppUser.fromJson(u)).toList());
   }
 
-  Future<void> _openChat(AppUser friend) async {
-    await tryApi(context, () async {
-      final res = await api.post('/chat/direct/${friend.id}');
-      if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(conversationId: res['conversationId'] as String, title: friend.fullName)));
-    });
-  }
+  Future<void> _openChat(AppUser friend) => openFriendChat(context, friend.id, friend.fullName);
 
   Widget _person(AppUser u, {Widget? trailing, VoidCallback? onTap}) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -66,7 +63,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          const TitleBar('Friends'),
+          TitleBar(
+            'Friends',
+            showBack: !widget.asTab,
+            action: IconButton(
+              tooltip: 'All my chats',
+              icon: const Icon(Icons.forum_outlined, color: AppColors.blue),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ConversationsScreen())),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             child: TextField(
@@ -123,7 +128,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
                   const Text('My friends', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   if (data.friends.isEmpty) const Text('Search for classmates above to add them.', style: TextStyle(color: AppColors.muted)),
-                  for (final f in data.friends) _person(f, trailing: const Icon(Icons.chat_bubble_outline, color: AppColors.blue), onTap: () => _openChat(f)),
+                  for (final f in data.friends)
+                    _person(f,
+                        trailing: FilledButton.icon(
+                          style: FilledButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                          onPressed: () => _openChat(f),
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: const Text('Chat'),
+                        ),
+                        onTap: () => _openChat(f)),
                   if (data.sent.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     const Text('Waiting for an answer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),

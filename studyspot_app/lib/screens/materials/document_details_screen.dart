@@ -29,8 +29,13 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   }
 
   Future<void> _delete(StudyDocument d) async {
+    if (!await confirmDeleteDocument(context, d)) return;
+    if (!mounted) return;
     final ok = await tryApi(context, () => api.delete('/documents/${d.id}'));
-    if (ok && mounted) Navigator.of(context).pop();
+    if (ok && mounted) {
+      showMessage(context, 'Document deleted');
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -69,7 +74,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                   ],
                   const SizedBox(height: 24),
                   if (d.status == 'APPROVED') FilledButton.icon(onPressed: _downloading ? null : () => _download(d), icon: const Icon(Icons.download), label: Text(_downloading ? 'Downloading…' : 'Download and open')),
-                  if (d.checkMethod.isNotEmpty) ...[
+                  if (d.uploaderId == session.user?.id) ...[
                     const SizedBox(height: 12),
                     TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: AppColors.errorText),
@@ -86,4 +91,20 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       ),
     );
   }
+}
+
+/// "Delete this document?" dialog. Returns true when the user confirms.
+Future<bool> confirmDeleteDocument(BuildContext context, StudyDocument d) async {
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Delete this document?'),
+      content: Text('"${d.title}" will be removed from Study Spot for everyone.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(style: TextButton.styleFrom(foregroundColor: AppColors.errorText), onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+      ],
+    ),
+  );
+  return yes == true;
 }

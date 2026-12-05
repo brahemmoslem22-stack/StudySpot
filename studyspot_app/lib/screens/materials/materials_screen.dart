@@ -167,11 +167,12 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
 }
 
 class DocumentCard extends StatelessWidget {
-  const DocumentCard({super.key, required this.doc, required this.typeName, this.onTap, this.showStatus = false});
+  const DocumentCard({super.key, required this.doc, required this.typeName, this.onTap, this.showStatus = false, this.onDelete});
   final StudyDocument doc;
   final String typeName;
   final VoidCallback? onTap;
   final bool showStatus;
+  final VoidCallback? onDelete; // shows a delete button (my uploads)
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +200,7 @@ class DocumentCard extends StatelessWidget {
             Text('${doc.uploaderName.isEmpty ? '' : '${doc.uploaderName} · '}${fileSize(doc.size)} · ${doc.downloadCount} downloads', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
           ]),
         ),
+        if (onDelete != null) IconButton(tooltip: 'Delete', onPressed: onDelete, icon: const Icon(Icons.delete_outline, color: AppColors.errorText)),
       ]),
     );
   }

@@ -6,6 +6,7 @@ const Spot = require('../models/Spot');
 const User = require('../models/User');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { AppError } = require('../middleware/errors');
+const { deleteGroup } = require('../services/deleteAccount');
 const { GROUP_SPECIALTIES, GROUP_LEVELS } = require('../data/groupOptions');
 const { nextSession, ageRange, matchScore, looksLikeLink, tunisLocalToInstant } = require('../services/groupHelpers');
 
@@ -223,9 +224,7 @@ router.delete('/:id', async (req, res) => {
   const group = await Group.findById(req.params.id);
   if (!group) throw new AppError(404, 'Group not found');
   if (!isAdmin(group, req.user)) throw new AppError(403, 'Only the group admin can delete the group');
-  await JoinRequest.deleteMany({ groupId: group._id });
-  await Conversation.deleteOne({ type: 'GROUP', groupId: group._id });
-  await group.deleteOne();
+  await deleteGroup(group);
   res.json({ deleted: true });
 });
 

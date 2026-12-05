@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studyspot_app/age.dart';
 import 'package:studyspot_app/models/models.dart';
 import 'package:studyspot_app/widgets/common.dart';
 
@@ -38,5 +39,13 @@ void main() {
     expect(g.match, 92);
     expect(g.ageMin, 19);
     expect(g.days, [1, 3]);
+  });
+
+  test('ageOn counts full years and 18 is the minimum', () {
+    final now = DateTime(2026, 12, 5);
+    expect(ageOn(DateTime(2008, 12, 5), now), 18);
+    expect(ageOn(DateTime(2008, 12, 6), now), 17);
+    expect(minAge, 18);
+    expect(birthDateParam(DateTime(2005, 3, 1)), '2005-03-01');
   });
 }
