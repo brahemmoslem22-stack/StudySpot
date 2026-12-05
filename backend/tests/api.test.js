@@ -39,7 +39,7 @@ test.after(async () => {
 const api = () => request(app);
 async function register(name, role = 'STUDENT', extra = {}) {
   const email = `${name.toLowerCase().replace(/\s/g, '')}@test.tn`;
-  const res = await api().post('/api/auth/register').send({ fullName: name, email, password: 'password123', role, ...extra });
+  const res = await api().post('/api/auth/register').send({ fullName: name, email, password: 'password123', role, birthDate: '2000-01-01', ...extra });
   assert.strictEqual(res.status, 201, JSON.stringify(res.body));
   return { token: res.body.token, user: res.body.user, auth: { Authorization: `Bearer ${res.body.token}` } };
 }
@@ -68,7 +68,7 @@ test('auth: register, login, me, wrong password', async (t) => {
   assert.strictEqual(bad.status, 401);
   const me = await api().get('/api/auth/me').set(a.auth);
   assert.strictEqual(me.body.user.email, 'aminatest@test.tn');
-  const dup = await api().post('/api/auth/register').send({ fullName: 'X Y', email: 'aminatest@test.tn', password: 'password123', role: 'STUDENT' });
+  const dup = await api().post('/api/auth/register').send({ fullName: 'X Y', email: 'aminatest@test.tn', password: 'password123', role: 'STUDENT', birthDate: '2000-01-01' });
   assert.strictEqual(dup.status, 409);
 });
 
@@ -263,4 +263,70 @@ test('documents: upload is checked, approved docs are public, wrong subject and 
 
   const mine = await api().get('/api/documents/mine').set(s.auth);
   assert.strictEqual(mine.body.documents.length, 2);
+});
+
+test('auth: you must be 18 or older to sign up or to set your birth date', async (t) => {
+  if (!connected) return t.skip();
+  const now = new Date();
+  const iso = (years, days = 0) => new Date(Date.UTC(now.getUTCFullYear() - years, now.getUTCMonth(), now.getUTCDate() + days)).toISOString();
+  const send = (email, role, birthDate) => api().post('/api/auth/register').send({ fullName: 'Young Person', email, password: 'password123', role, birthDate });
+
+  const young = await send('young@test.tn', 'STUDENT', iso(18, 1)); // turns 18 tomorrow
+  assert.strictEqual(young.status, 400);
+  assert.strictEqual(young.body.error || young.body.message, 'You must be 18 or older');
+  assert.strictEqual((await send('youngowner@test.tn', 'OWNER', iso(17))).status, 400);
+  assert.strictEqual((await send('nobirth@test.tn', 'STUDENT', undefined)).status, 400);
+  assert.strictEqual((await send('today18@test.tn', 'STUDENT', iso(18))).status, 201); // 18 today
+  const owner = await send('adultowner@test.tn', 'OWNER', iso(30));
+  assert.strictEqual(owner.status, 201);
+
+  const edit = await api().patch('/api/users/me').set({ Authorization: `Bearer ${owner.body.token}` }).send({ birthDate: iso(16) });
+  assert.strictEqual(edit.status, 400);
+});
+
+test('delete account: student data is cleaned up, owner spots are released', async (t) => {
+  if (!connected) return t.skip();
+  const Group = require('../src/models/Group');
+  const Conversation = require('../src/models/Conversation');
+  const FriendRequest = require('../src/models/FriendRequest');
+  const leaver = await register('Leaving Student', 'STUDENT', { specialty: 'Engineering', level: 'Year 2', city: 'Tunis' });
+  const friend = await register('Staying Friend', 'STUDENT', { specialty: 'Engineering', level: 'Year 2', city: 'Tunis' });
+  const form = { name: 'Leaver group', specialty: 'Engineering', level: 'Year 2', meetingPlace: 'Lac 2, Tunis', days: [1], startTime: '10:00', endTime: '12:00', maxMembers: 4 };
+
+  // The leaver creates a group, and is a member of the friend's group
+  const own = await api().post('/api/groups').set(leaver.auth).send(form);
+  assert.strictEqual(own.status, 201, JSON.stringify(own.body));
+  const other = await api().post('/api/groups').set(friend.auth).send({ ...form, name: 'Friend group' });
+  const req = await api().post(`/api/groups/${other.body.group.id}/requests`).set(leaver.auth);
+  await api().post(`/api/groups/${other.body.group.id}/requests/${req.body.request.id}/accept`).set(friend.auth);
+  const otherConv = await Conversation.findOne({ type: 'GROUP', groupId: other.body.group.id });
+  await api().post(`/api/chat/${otherConv._id}/messages`).set(leaver.auth).field('text', 'Bye all');
+
+  // Friends with a private chat
+  const fr = await api().post('/api/friends/requests').set(leaver.auth).send({ userId: friend.user.id });
+  await api().post(`/api/friends/requests/${fr.body.request.id}/accept`).set(friend.auth);
+  await api().post('/api/chat/direct/' + friend.user.id).set(leaver.auth);
+
+  // Wrong password: nothing happens (and no 401, so the app does not log out)
+  assert.strictEqual((await api().post('/api/users/me/delete').set(leaver.auth).send({ password: 'nope' })).status, 400);
+  assert.strictEqual((await api().post('/api/users/me/delete').set(leaver.auth).send({ password: 'password123' })).status, 200);
+
+  assert.strictEqual((await api().get('/api/auth/me').set(leaver.auth)).status, 401);
+  assert.strictEqual(await Group.exists({ _id: own.body.group.id }), null);
+  assert.strictEqual(await Conversation.exists({ type: 'GROUP', groupId: own.body.group.id }), null);
+  const stayed = await Group.findById(other.body.group.id);
+  assert.deepStrictEqual(stayed.memberIds.map(String), [friend.user.id]);
+  assert.strictEqual(await FriendRequest.exists({ $or: [{ senderId: leaver.user.id }, { receiverId: leaver.user.id }] }), null);
+  const convs = await api().get('/api/chat/conversations').set(friend.auth);
+  assert.ok(!convs.body.conversations.some((c) => c.type === 'DIRECT'));
+  const msgs = await api().get(`/api/chat/${otherConv._id}/messages`).set(friend.auth);
+  assert.strictEqual(msgs.body.messages[0].senderName, 'Deleted user');
+
+  // Owner: the spot stays, without an owner
+  const owner = await register('Leaving Owner', 'OWNER');
+  const spot = new Spot({ source: 'OWNER', ownerId: owner.user.id, name: 'Owner Café', type: 'CAFE', city: 'Tunis', phone: '+216 11 111 111', location: { type: 'Point', coordinates: [10.1, 36.8] } });
+  await spot.save({ validateBeforeSave: false });
+  assert.strictEqual((await api().post('/api/users/me/delete').set(owner.auth).send({ password: 'password123' })).status, 200);
+  const after = await Spot.findById(spot._id);
+  assert.strictEqual(after.ownerId, null);
 });

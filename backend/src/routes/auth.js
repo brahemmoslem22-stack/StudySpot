@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { createToken, requireAuth } = require('../middleware/auth');
 const { AppError } = require('../middleware/errors');
+const { MIN_AGE, ageOn, parseBirthDate, AGE_ERROR } = require('../services/age');
 
 const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +15,9 @@ router.post('/register', async (req, res) => {
   if (!email || !EMAIL_RE.test(email)) throw new AppError(400, 'Enter a valid email');
   if (!password || String(password).length < 8) throw new AppError(400, 'Password must have at least 8 characters');
   if (!['STUDENT', 'OWNER'].includes(role)) throw new AppError(400, 'Choose student or owner');
+  const birth = parseBirthDate(birthDate);
+  if (!birth) throw new AppError(400, 'Enter your birth date');
+  if (ageOn(birth) < MIN_AGE) throw new AppError(400, AGE_ERROR);
 
   const exists = await User.findOne({ email: String(email).toLowerCase() });
   if (exists) throw new AppError(409, 'An account with this email already exists');
@@ -23,7 +27,7 @@ router.post('/register', async (req, res) => {
     email,
     passwordHash: await bcrypt.hash(String(password), 10),
     role,
-    birthDate: birthDate ? new Date(birthDate) : undefined,
+    birthDate: birth,
     specialty,
     level,
     city,

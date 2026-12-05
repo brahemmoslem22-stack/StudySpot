@@ -34,6 +34,14 @@ class MyUploadsScreen extends StatelessWidget {
                     doc: docs[i],
                     typeName: catalog.documentTypes[docs[i].type] ?? docs[i].type,
                     showStatus: true,
+                    onDelete: () async {
+                      if (!await confirmDeleteDocument(context, docs[i])) return;
+                      if (!context.mounted) return;
+                      if (await tryApi(context, () => api.delete('/documents/${docs[i].id}'))) {
+                        if (context.mounted) showMessage(context, 'Document deleted');
+                        reload();
+                      }
+                    },
                     onTap: () async {
                       await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentDetailsScreen(documentId: docs[i].id)));
                       reload();

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../api/api.dart';
 import '../../session.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../chat/conversations_screen.dart';
-import '../friends/friends_screen.dart';
 import '../groups/my_groups_screen.dart';
 import '../materials/my_uploads_screen.dart';
 import 'edit_profile_screen.dart';
@@ -51,7 +51,6 @@ class ProfileScreen extends StatelessWidget {
               item(Icons.edit_outlined, 'Edit my profile', const EditProfileScreen()),
               if (!u.isOwner) ...[
                 item(Icons.chat_bubble_outline, 'Messages', const ConversationsScreen()),
-                item(Icons.people_outline, 'Friends', const FriendsScreen()),
                 item(Icons.groups_outlined, 'My groups', const MyGroupsScreen()),
                 item(Icons.upload_file, 'My uploads', const MyUploadsScreen()),
               ],
@@ -61,10 +60,77 @@ class ProfileScreen extends StatelessWidget {
                 icon: const Icon(Icons.logout),
                 label: const Text('Log out'),
               ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: AppColors.errorText),
+                onPressed: () => showDialog(context: context, builder: (_) => const _DeleteAccountDialog()),
+                icon: const Icon(Icons.delete_forever_outlined),
+                label: const Text('Delete my account'),
+              ),
             ]),
           ),
         );
       },
+    );
+  }
+}
+
+/// Asks for the password, then deletes the account for good and logs out.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _delete() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await api.post('/users/me/delete', {'password': _password.text});
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      await session.logout();
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final owner = session.user?.isOwner ?? false;
+    return AlertDialog(
+      title: const Text('Delete your account?'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(owner
+            ? 'This cannot be undone. Your profile is deleted and your spots stay in the app without an owner.'
+            : 'This cannot be undone. Your profile, friends, private chats, uploaded documents and the groups you created are deleted.'),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _password,
+          obscureText: true,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Your password'),
+          onSubmitted: (_) => _busy ? null : _delete(),
+        ),
+        FieldError(_error),
+      ]),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: AppColors.errorText),
+          onPressed: _busy ? null : _delete,
+          child: Text(_busy ? 'Deleting…' : 'Delete for good'),
+        ),
+      ],
     );
   }
 }
