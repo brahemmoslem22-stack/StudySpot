@@ -90,6 +90,7 @@ class _SpotDetailsScreenState extends State<SpotDetailsScreen> {
                       switch (spot.source) {
                         'OSM' => 'Data from OpenStreetMap contributors.',
                         'WORKIN' => 'Data collected from workin.space.',
+                        'CURATED' => 'Contact details checked on the space\'s official website.',
                         _ => 'Added by the owner.',
                       },
                       style: const TextStyle(color: AppColors.muted, fontSize: 13),

@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 // A place to study: coworking space, café or library.
-// Spots come from web scraping (source = OSM or WORKIN) or are added by an owner.
+// Spots come from web scraping (source = OSM or WORKIN), from our checked list of
+// real coworking spaces (source = CURATED, see src/data/coworkingSpaces.js) or are added by an owner.
 const spotSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -28,7 +29,7 @@ const spotSchema = new mongoose.Schema(
     seatsAvailable: { type: Number, min: 0, default: null },
 
     // Where the data came from
-    source: { type: String, enum: ['OSM', 'WORKIN', 'OWNER'], required: true },
+    source: { type: String, enum: ['OSM', 'WORKIN', 'CURATED', 'OWNER'], required: true },
     sourceId: { type: String }, // id on the source website, used to update instead of duplicating
     sourceUrl: { type: String, default: '' },
     lastScrapedAt: { type: Date },
