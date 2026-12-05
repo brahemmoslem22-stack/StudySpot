@@ -6,9 +6,13 @@ const ageError = 'You must be 18 or older';
 int ageOn(DateTime birth, [DateTime? now]) {
   final today = now ?? DateTime.now();
   var age = today.year - birth.year;
-  if (today.month < birth.month || (today.month == birth.month && today.day < birth.day)) age--;
+  if (today.month < birth.month ||
+      (today.month == birth.month && today.day < birth.day)) {
+    age--;
+  }
   return age;
 }
 
 /// "2005-03-01": the date only, so time zones can't move it to the day before.
-String birthDateParam(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+String birthDateParam(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

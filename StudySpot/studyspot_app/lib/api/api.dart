@@ -42,40 +42,60 @@ class Api {
     }
   }
 
-  Map<String, String> get authHeaders => _token == null ? {} : {'Authorization': 'Bearer $_token'};
+  Map<String, String> get authHeaders =>
+      _token == null ? {} : {'Authorization': 'Bearer $_token'};
 
   Uri uri(String path, [Map<String, dynamic>? query]) {
     final clean = <String, String>{};
     query?.forEach((k, v) {
       if (v != null && v.toString().isNotEmpty) clean[k] = v.toString();
     });
-    return Uri.parse('$apiBaseUrl/api$path').replace(queryParameters: clean.isEmpty ? null : clean);
+    return Uri.parse('$apiBaseUrl/api$path')
+        .replace(queryParameters: clean.isEmpty ? null : clean);
   }
 
-  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
-      _send(() => http.get(uri(path, query), headers: authHeaders));
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, dynamic>? query,
+  }) => _send(() => http.get(uri(path, query), headers: authHeaders));
 
-  Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) => _send(() => http.post(
-        uri(path),
-        headers: {...authHeaders, 'Content-Type': 'application/json'},
-        body: jsonEncode(body ?? {}),
-      ));
+  Future<Map<String, dynamic>> post(
+    String path, [
+    Map<String, dynamic>? body,
+  ]) => _send(
+    () => http.post(
+      uri(path),
+      headers: {...authHeaders, 'Content-Type': 'application/json'},
+      body: jsonEncode(body ?? {}),
+    ),
+  );
 
-  Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) => _send(() => http.patch(
-        uri(path),
-        headers: {...authHeaders, 'Content-Type': 'application/json'},
-        body: jsonEncode(body),
-      ));
+  Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) =>
+      _send(
+        () => http.patch(
+          uri(path),
+          headers: {...authHeaders, 'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        ),
+      );
 
-  Future<Map<String, dynamic>> delete(String path) => _send(() => http.delete(uri(path), headers: authHeaders));
+  Future<Map<String, dynamic>> delete(String path) =>
+      _send(() => http.delete(uri(path), headers: authHeaders));
 
   /// Sends a form with an optional file (used for documents and chat attachments).
-  Future<Map<String, dynamic>> upload(String path, {required Map<String, String> fields, File? file, String fileField = 'file'}) {
+  Future<Map<String, dynamic>> upload(
+    String path, {
+    required Map<String, String> fields,
+    File? file,
+    String fileField = 'file',
+  }) {
     return _send(() async {
       final req = http.MultipartRequest('POST', uri(path))
         ..headers.addAll(authHeaders)
         ..fields.addAll(fields);
-      if (file != null) req.files.add(await http.MultipartFile.fromPath(fileField, file.path));
+      if (file != null) {
+        req.files.add(await http.MultipartFile.fromPath(fileField, file.path));
+      }
       return http.Response.fromStream(await req.send());
     });
   }
@@ -95,7 +115,9 @@ class Api {
     try {
       res = await call().timeout(const Duration(seconds: 60));
     } on SocketException {
-      throw ApiException('No connection to the server. Check your internet and the API address.');
+      throw ApiException(
+        'No connection to the server. Check your internet and the API address.',
+      );
     } on HttpException {
       throw ApiException('No connection to the server.');
     } catch (e) {
@@ -108,7 +130,9 @@ class Api {
       try {
         final body = jsonDecode(res.body) as Map<String, dynamic>;
         message = body['error']?.toString() ?? message;
-        fields = (body['fields'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v.toString()));
+        fields = (body['fields'] as Map<String, dynamic>? ?? {}).map(
+          (k, v) => MapEntry(k, v.toString()),
+        );
       } catch (_) {}
       if (res.statusCode == 401) onUnauthorized?.call();
       throw ApiException(message, status: res.statusCode, fields: fields);
@@ -116,7 +140,9 @@ class Api {
     return res;
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() call) async {
+  Future<Map<String, dynamic>> _send(
+    Future<http.Response> Function() call,
+  ) async {
     final res = await _raw(call);
     if (res.body.isEmpty) return {};
     return jsonDecode(res.body) as Map<String, dynamic>;

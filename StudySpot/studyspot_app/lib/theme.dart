@@ -20,17 +20,32 @@ class AppColors {
 
   /// Avatar colors, picked from the name so the same person always has the same color.
   static const avatarColors = [blue, teal, sun, coral];
-  static Color forName(String name) => avatarColors[name.codeUnits.fold(0, (a, b) => a + b) % avatarColors.length];
-  static Color onAvatar(Color c) => (c == sun || c == teal || c == coral) ? ink : white;
+  static Color forName(String name) =>
+      avatarColors[name.codeUnits.fold(0, (a, b) => a + b) %
+          avatarColors.length];
+  static Color onAvatar(Color c) =>
+      (c == sun || c == teal || c == coral) ? ink : white;
 }
 
 ThemeData buildTheme() {
-  final text = GoogleFonts.poppinsTextTheme().apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
-  final roundedField = OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: AppColors.border));
+  final text = GoogleFonts.poppinsTextTheme().apply(
+    bodyColor: AppColors.ink,
+    displayColor: AppColors.ink,
+  );
+  final roundedField = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: const BorderSide(color: AppColors.border),
+  );
   return ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: AppColors.cream,
-    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.blue, primary: AppColors.blue, secondary: AppColors.teal, error: AppColors.coral, surface: AppColors.cream),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: AppColors.blue,
+      primary: AppColors.blue,
+      secondary: AppColors.teal,
+      error: AppColors.coral,
+      surface: AppColors.cream,
+    ),
     textTheme: text,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.cream,
@@ -38,19 +53,34 @@ ThemeData buildTheme() {
       elevation: 0,
       centerTitle: true,
       scrolledUnderElevation: 0,
-      titleTextStyle: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink),
+      titleTextStyle: GoogleFonts.poppins(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: AppColors.ink,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.white,
-      hintStyle: GoogleFonts.poppins(color: AppColors.muted.withValues(alpha: 0.8)),
+      hintStyle: GoogleFonts.poppins(
+        color: AppColors.muted.withValues(alpha: 0.8),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: roundedField,
       enabledBorder: roundedField,
-      focusedBorder: roundedField.copyWith(borderSide: const BorderSide(color: AppColors.blue, width: 1.5)),
-      errorBorder: roundedField.copyWith(borderSide: const BorderSide(color: AppColors.coral)),
-      focusedErrorBorder: roundedField.copyWith(borderSide: const BorderSide(color: AppColors.coral, width: 1.5)),
-      errorStyle: GoogleFonts.poppins(color: AppColors.errorText, fontWeight: FontWeight.w500),
+      focusedBorder: roundedField.copyWith(
+        borderSide: const BorderSide(color: AppColors.blue, width: 1.5),
+      ),
+      errorBorder: roundedField.copyWith(
+        borderSide: const BorderSide(color: AppColors.coral),
+      ),
+      focusedErrorBorder: roundedField.copyWith(
+        borderSide: const BorderSide(color: AppColors.coral, width: 1.5),
+      ),
+      errorStyle: GoogleFonts.poppins(
+        color: AppColors.errorText,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -58,7 +88,10 @@ ThemeData buildTheme() {
         foregroundColor: AppColors.white,
         minimumSize: const Size.fromHeight(60),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
+        textStyle: GoogleFonts.poppins(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -68,18 +101,33 @@ ThemeData buildTheme() {
         minimumSize: const Size.fromHeight(60),
         side: const BorderSide(color: AppColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700),
+        textStyle: GoogleFonts.poppins(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.white,
       indicatorColor: Colors.transparent,
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            color: s.contains(WidgetState.selected) ? AppColors.blue : AppColors.muted,
-          )),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.blue : AppColors.muted)),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => GoogleFonts.poppins(
+          fontSize: 13,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: s.contains(WidgetState.selected)
+              ? AppColors.blue
+              : AppColors.muted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(
+          color: s.contains(WidgetState.selected)
+              ? AppColors.blue
+              : AppColors.muted,
+        ),
+      ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
