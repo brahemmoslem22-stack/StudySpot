@@ -1,8 +1,9 @@
-// Real coworking spaces in Tunis, checked by hand on their official websites
-// (contact details) and on maps (coordinates). Only spaces with a public email
+// Real study spots in Tunis: coworking spaces, cafés and libraries, checked by hand
+// on their official websites, directories and maps. Only places with a public email
 // or phone number are listed. `npm run seed` adds them and keeps them up to date.
-// Coordinates are [longitude, latitude].
+// type defaults to COWORKING. Coordinates are [longitude, latitude].
 module.exports = [
+  // ---------- Coworking spaces ----------
   {
     name: 'The Hub Coworking Tunis',
     address: '6 Rue du Lac Toba, Les Berges du Lac 1, 1053 Tunis',
@@ -82,5 +83,60 @@ module.exports = [
     openingHours: 'Mo-Fr 08:00-18:00',
     description: 'Coworking space and startup hub run by the Westerwelle Foundation in downtown Tunis.',
     amenities: ['Wi-Fi', 'Meeting rooms'],
+  },
+
+  // ---------- Libraries ----------
+  {
+    name: 'Bibliothèque nationale de Tunisie',
+    type: 'LIBRARY',
+    address: 'Boulevard du 9 Avril 1938, 1008 Tunis',
+    coordinates: [10.1638889, 36.8],
+    phone: '+216 71 572 706',
+    website: 'https://www.bibliotheque.nat.tn',
+    description: 'The National Library of Tunisia, with large reading rooms next to the National Archives.',
+    amenities: ['Air conditioning'],
+  },
+
+  // ---------- Cafés ----------
+  {
+    name: 'Obladi Coffee',
+    type: 'CAFE',
+    address: 'Rue du Lac Huron, Les Berges du Lac 1, Tunis',
+    coordinates: [10.24654, 36.836694],
+    phone: '+216 24 318 745',
+    openingHours: 'Mo-Su 07:00-14:00',
+    description: 'Coffee shop with a quiet, non-smoking study area upstairs.',
+    amenities: ['Wi-Fi', 'Non-smoking area'],
+  },
+  {
+    name: 'Cosmitto Coffee Lac 1',
+    type: 'CAFE',
+    address: 'Rue du Lac Biwa, Les Berges du Lac 1, Tunis',
+    coordinates: [10.236266, 36.832812],
+    phone: '+216 71 862 842',
+    description: 'Renovated coffee shop suited to work, no smoking indoors.',
+    amenities: ['Wi-Fi', 'Non-smoking area'],
+  },
+  {
+    name: 'Good Vibes Coffee Shop',
+    type: 'CAFE',
+    address: 'Avenue des Martyrs, El Mourouj',
+    city: 'El Mourouj',
+    coordinates: [10.208111, 36.70703],
+    phone: '+216 28 879 222',
+    openingHours: 'Mo-Su 08:00-24:00',
+    description: 'Smoke-free coffee shop where people come to work or study in a calm setting.',
+    amenities: ['Wi-Fi', 'Non-smoking area'],
+  },
+  {
+    name: 'El Ali Resto & Café Culturel',
+    type: 'CAFE',
+    address: '45 bis Rue Jamaa Ez Zitouna, Médina, Tunis',
+    coordinates: [10.172971, 36.798156],
+    phone: '+216 71 321 927',
+    website: 'https://instagram.com/resto_el_ali',
+    openingHours: 'Mo-Fr 08:00-17:00, Sa 08:00-17:30',
+    description: 'Cultural café in the Medina with a library corner, sofas and a rooftop terrace.',
+    amenities: ['Terrace'],
   },
 ];
