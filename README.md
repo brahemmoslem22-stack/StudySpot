@@ -32,6 +32,18 @@ You only need a browser and a GitHub account.
 3. When the terminal says **Study Spot is running!**, a new browser tab opens with the app. If it doesn't, open the **PORTS** tab and click the globe icon next to port 4000.
 4. Log in with `yasmine@demo.tn` / `password123`.
 
+Every time the codespace opens, it fills the demo data (`npm run seed` and `npm run seed:demo`), starts the server and prints what is in the database. Every new terminal shows the demo accounts and these commands (run them in `backend/`):
+
+| Command | What it does |
+| --- | --- |
+| `npm run demo` | Shows what is in the database: accounts, friends, owners and their spots, groups, documents |
+| `npm run seed` | Demo accounts, study groups and the real Tunis spots |
+| `npm run seed:demo` | Moslem and Yasmine as friends, Ranim's coworking spaces, 3 documents |
+| `npm run dev` | Starts the server (already started when the codespace opens) |
+| `npm test` | Runs the backend tests |
+
+Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
+
 Next time, open it from https://github.com/codespaces. It starts in about a minute. A codespace stops on its own after 30 minutes without use. GitHub gives free accounts a monthly allowance (about 60 hours on the default machine).
 
 The web version can't upload or download files (documents, chat files), because those use phone features. Everything else works. Use the phone app for uploads.
