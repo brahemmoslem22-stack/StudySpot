@@ -8,6 +8,7 @@
     "dev": "node --watch-path=src --watch-path=server.js server.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "seed": "node scripts/seed.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "scrape:spots": "node scripts/scrape-spots.js",
     "scrape:references": "node scripts/scrape-references.js"
   },

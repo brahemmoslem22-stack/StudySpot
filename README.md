@@ -58,6 +58,7 @@ cd backend
 npm install
 cp .env.example .env      # then open .env and fill it in (see below)
 npm run seed              # optional: demo accounts and groups, plus real Tunis coworking spaces, cafés and libraries
+npm run seed:demo         # optional: extra demo data (friends, owner with coworking spaces, documents)
 npm run dev               # starts on http://localhost:4000 and restarts when you edit src/
 ```
 
@@ -65,6 +66,12 @@ The demo accounts all use the password `password123`:
 
 - Student: `yasmine@demo.tn`
 - Owner: `owner@demo.tn`
+
+`npm run seed:demo` adds, with the same password:
+
+- Student: `moslem.brahem@supcom.tn`, friend of `yasmine@demo.tn`
+- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), with two coworking spaces in Ariana
+- Three approved documents (maths course, physics past paper, computer science TD)
 
 ### What to put in `.env`
 
