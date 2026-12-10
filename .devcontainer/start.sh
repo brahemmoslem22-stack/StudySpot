@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 # Runs every time you open the Codespace: fills the demo data and starts the server.
 cd "$(dirname "$0")/../backend"
+WELCOME="$(cd .. && pwd)/.devcontainer/welcome.sh"
+
+# Every new terminal shows the demo accounts and commands (added once)
+grep -qs "studyspot-welcome" ~/.bashrc || echo "[ -f \"$WELCOME\" ] && bash \"$WELCOME\" # studyspot-welcome" >> ~/.bashrc
 
 URL="https://${CODESPACE_NAME:-localhost}-4000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 
 if curl -fs http://localhost:4000/api/health >/dev/null 2>&1; then
   echo "Study Spot is already running: $URL"
+  bash "$WELCOME"
   exit 0
 fi
 
+echo "==> Filling the demo data"
 npm run seed
+npm run seed:demo
 
 # Once the server is up, make port 4000 public so your phone can reach it.
 (
@@ -25,8 +32,9 @@ npm run seed
   echo " Study Spot is running!"
   echo " Open the app:      $URL"
   echo " Phone app address: $URL"
-  echo " Demo login:        yasmine@demo.tn  /  password123"
   echo "=================================================================="
+  bash "$WELCOME"
+  npm run --silent demo
 ) &
 
 npm run dev
