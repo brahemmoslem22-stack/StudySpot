@@ -54,5 +54,5 @@ if [ -n "$(value_of ANDROID_SMS_USER)" ] && [ -n "$(value_of ANDROID_SMS_PASS)" 
 elif [ -n "$(value_of TWILIO_ACCOUNT_SID)" ] && [ -n "$(value_of TWILIO_AUTH_TOKEN)" ] && [ -n "$(value_of TWILIO_FROM_NUMBER)" ]; then
   echo "    SMS:   real SMS with Twilio, from $(value_of TWILIO_FROM_NUMBER)"
 else
-  echo "    SMS:   no SMS secrets, codes are printed in this terminal ([dev mode] lines)"
+  echo "    SMS:   no SMS secrets, the phone choice is hidden in the app (email only)"
 fi

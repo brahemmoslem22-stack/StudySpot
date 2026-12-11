@@ -168,7 +168,9 @@ function maskPhone(phone) {
 function claimChannels(spot) {
   const channels = [];
   if (spot.email) channels.push({ channel: 'EMAIL', destination: maskEmail(spot.email) });
-  if (spot.phone && (smsAvailable() || process.env.NODE_ENV !== 'production')) {
+  // The phone choice is only offered when an SMS service is set (Android phone or Twilio),
+  // so nobody waits for an SMS that can never arrive.
+  if (spot.phone && smsAvailable()) {
     channels.push({ channel: 'PHONE', destination: maskPhone(spot.phone) });
   }
   return channels;
