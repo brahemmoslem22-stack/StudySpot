@@ -211,4 +211,3 @@ GitHub keeps a copy of your code online, with the history of every change. If yo
    ```
 3. The `.gitignore` file already keeps your `.env` (passwords and keys), `node_modules` and build files out of GitHub. Never remove `.env` from it.
 
-If you want me to work on the GitHub copy directly next time, connect GitHub at https://claude.ai/connect-github.
