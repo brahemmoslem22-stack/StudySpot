@@ -79,7 +79,7 @@ class _ClaimSpotScreenState extends State<ClaimSpotScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'To prove this is your business, we send a 6-digit code to the contact we found for it online. Only the real owner can read it.',
+                    'To prove this is your business, we send a 6-digit code to the email listed for it. Only the real owner can read it.',
                     style: TextStyle(color: AppColors.muted, height: 1.4),
                   ),
                   const SizedBox(height: 20),
@@ -92,9 +92,7 @@ class _ClaimSpotScreenState extends State<ClaimSpotScreen> {
                           child: Row(
                             children: [
                               Icon(
-                                c.channel == 'EMAIL'
-                                    ? Icons.mail_outline
-                                    : Icons.sms_outlined,
+                                Icons.mail_outline,
                                 color: AppColors.blue,
                               ),
                               const SizedBox(width: 14),
@@ -103,9 +101,7 @@ class _ClaimSpotScreenState extends State<ClaimSpotScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      c.channel == 'EMAIL'
-                                          ? 'Send by email'
-                                          : 'Send by SMS',
+                                      'Send by email',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                       ),
