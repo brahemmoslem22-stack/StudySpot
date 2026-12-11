@@ -12,7 +12,7 @@ const config = {
   maxChatFileMb: Number(process.env.MAX_CHAT_FILE_MB || 10),
 
   smtp: {
-    host: process.env.SMTP_HOST || '',
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: Number(process.env.SMTP_PORT || 465),
     user: process.env.SMTP_USER || 'studyspot29@gmail.com',
     pass: process.env.SMTP_PASS || '',

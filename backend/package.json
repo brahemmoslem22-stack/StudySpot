@@ -10,6 +10,7 @@
     "seed": "node scripts/seed.js",
     "seed:demo": "node scripts/seed-demo.js",
     "demo": "node scripts/demo-info.js",
+    "test:email": "node scripts/test-email.js",
     "scrape:spots": "node scripts/scrape-spots.js",
     "scrape:references": "node scripts/scrape-references.js"
   },

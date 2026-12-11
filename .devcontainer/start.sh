@@ -6,16 +6,17 @@ WELCOME="$(cd .. && pwd)/.devcontainer/welcome.sh"
 # Every new terminal shows the demo accounts and commands (added once)
 grep -qs "studyspot-welcome" ~/.bashrc || echo "[ -f \"$WELCOME\" ] && bash \"$WELCOME\" # studyspot-welcome" >> ~/.bashrc
 
+# Email and SMS settings from the Codespaces secrets (see secrets.sh)
+bash "$(cd .. && pwd)/.devcontainer/secrets.sh"
+
 URL="https://${CODESPACE_NAME:-localhost}-4000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 
 if curl -fs http://localhost:4000/api/health >/dev/null 2>&1; then
   echo "Study Spot is already running: $URL"
+  echo "(If you just added a secret, stop and restart the Codespace so the server uses it.)"
   bash "$WELCOME"
   exit 0
 fi
-
-# Email and SMS settings from the Codespaces secrets (see secrets.sh)
-bash "$(cd .. && pwd)/.devcontainer/secrets.sh"
 
 echo "==> Filling the demo data"
 npm run seed

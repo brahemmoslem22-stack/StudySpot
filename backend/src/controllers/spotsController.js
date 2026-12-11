@@ -204,8 +204,15 @@ async function requestClaimCode(req, res) {
   });
 
   const text = `Your Study Spot code to manage "${spot.name}" is ${code}. It expires in 10 minutes. If you didn't ask for it, ignore this message.`;
-  if (channel === 'EMAIL') await sendEmail(spot.email, 'Your Study Spot code', text);
-  else await sendSms(spot.phone, text);
+  try {
+    if (channel === 'EMAIL') await sendEmail(spot.email, 'Your Study Spot code', text);
+    else await sendSms(spot.phone, text);
+  } catch (e) {
+    console.error(`Could not send the claim code by ${channel.toLowerCase()} for "${spot.name}":`, e.message);
+    throw new AppError(502, channel === 'EMAIL'
+      ? 'The email could not be sent. Try again later or use another contact method.'
+      : 'The SMS could not be sent. Try again later or use another contact method.');
+  }
 
   const destination = channel === 'EMAIL' ? maskEmail(spot.email) : maskPhone(spot.phone);
   res.json({ sent: true, destination });

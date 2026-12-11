@@ -55,7 +55,7 @@ Without any setting, the claim code ("This is my spot") is printed in the Codesp
 | `ANDROID_SMS_USER`, `ANDROID_SMS_PASS` | SMS (free) | from the [SMS Gateway for Android](https://github.com/capcom6/android-sms-gateway) app on an Android phone with a SIM: turn on **Cloud Server**, tap **Start Service**, copy the username and password. The phone sends the SMS with its own SIM, so it must stay on and online. Used instead of Twilio when set. |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | SMS (paid) | from https://console.twilio.com. A trial account only sends to numbers you verified in Twilio. |
 
-Phone numbers like `+216 53 090 039` or `53 090 039` are turned into `+21653090039` before the SMS is sent. When the Codespace opens, the terminal says if codes go by real email/SMS or are printed.
+Phone numbers like `+216 53 090 039` or `53 090 039` are turned into `+21653090039` before the SMS is sent. When the Codespace opens, the terminal says if codes go by real email/SMS or are printed. Email not arriving? Run `npm run test:email -- your@address` in `backend/`: it shows the settings, the exact error from Gmail, and sends a test email.
 
 Next time, open it from https://github.com/codespaces. It starts in about a minute. A codespace stops on its own after 30 minutes without use. GitHub gives free accounts a monthly allowance (about 60 hours on the default machine).
 
