@@ -39,6 +39,7 @@ Every time the codespace opens, it fills the demo data (`npm run seed` and `npm 
 | `npm run demo` | Shows what is in the database: accounts, friends, owners and their spots, groups, documents |
 | `npm run seed` | Demo accounts, study groups and the real Tunis spots |
 | `npm run seed:demo` | Moslem and Yasmine as friends, two coworking spaces Ranim can claim, 3 documents |
+| `npm run demo:reset` | Before a demo: Ranim's two coworking spaces lose their owner, so **This is my spot** shows again |
 | `npm run dev` | Starts the server (already started when the codespace opens) |
 | `npm test` | Runs the backend tests |
 

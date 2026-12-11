@@ -5,6 +5,7 @@
 //     The spaces have no owner yet: Ranim opens one and taps "This is my spot" to claim it
 //     with the code sent to her email (printed in the server console when SMTP is not set).
 //  4. Three approved study documents, with a real PDF file each so they can be downloaded
+// npm run demo:reset does the same and frees the two demo coworking spaces again.
 // Safe to run again: nothing is created twice, existing passwords are never changed and
 // fields an owner edited in the app are kept ("the owner wins").
 // New accounts use the same demo password as `npm run seed`: password123
@@ -18,10 +19,14 @@ const User = require('../src/models/User');
 const Spot = require('../src/models/Spot');
 const Document = require('../src/models/Document');
 const FriendRequest = require('../src/models/FriendRequest');
+const Group = require('../src/models/Group');
+const ClaimCode = require('../src/models/ClaimCode');
 const { checkDocumentCategory } = require('../src/data/exams');
 const { filePath } = require('../src/middleware/upload');
 
 const DEFAULT_PASSWORD = 'password123';
+// npm run demo:reset: the two demo coworking spaces lose their owner, to show the claim again
+const RESET = process.argv.includes('--reset');
 const RANIM_EMAIL = 'ranim.yahyaoui@supcom.ucar.tn';
 // Ranim's address in older versions of this script: her account is moved to the new one.
 const OLD_RANIM_EMAIL = 'ranim.yahyaoui@supcom.tn';
@@ -65,22 +70,33 @@ async function makeFriends(a, b) {
 /**
  * Adds or updates a coworking space that an owner can claim with "This is my spot".
  * The space is listed without an owner. Once someone has claimed it in the app, their
- * ownership and the fields they edited are kept ("the owner wins").
- * Spaces made by older versions of this script were already given to the owner
- * (source OWNER): they are turned back into claimable spaces.
+ * ownership and the fields they edited are kept ("the owner wins"), unless the script
+ * runs with --reset (npm run demo:reset): then the space is waiting to be claimed again,
+ * ready to show "This is my spot" in a demo.
+ * Copies made by older versions of this script were given to an owner (source OWNER,
+ * shown as "Added by the owner"): they are turned into the claimable space.
  */
-async function upsertClaimableSpot(seededOwner, data) {
+async function upsertClaimableSpot(data) {
   const sourceId = `demo-${data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
   let spot = await Spot.findOne({ source: 'CURATED', sourceId });
-  if (!spot) {
-    spot = await Spot.findOne({ source: 'OWNER', ownerId: seededOwner._id, name: data.name });
-    if (spot) {
-      spot.source = 'CURATED';
-      spot.sourceId = sourceId;
-      spot.ownerId = null;
-      spot.ownerEditedFields = [];
-      log(`Coworking space "${data.name}" no longer has an owner: it can be claimed with "This is my spot".`);
-    }
+  const oldCopies = await Spot.find({ source: 'OWNER', name: data.name });
+  if (!spot && oldCopies.length) {
+    spot = oldCopies.shift();
+    spot.source = 'CURATED';
+    spot.sourceId = sourceId;
+    spot.ownerId = null;
+    spot.ownerEditedFields = [];
+    log(`Coworking space "${data.name}" is no longer "Added by the owner": it can be claimed with "This is my spot".`);
+  }
+  for (const copy of oldCopies) {
+    await Group.updateMany({ spotId: copy._id }, { $set: { spotId: spot._id } });
+    await copy.deleteOne();
+    log(`Removed an old copy of "${data.name}".`);
+  }
+  if (spot && RESET && spot.ownerId) {
+    spot.ownerId = null;
+    spot.ownerEditedFields = [];
+    log(`Coworking space "${data.name}" has no owner again (--reset).`);
   }
   const isNew = !spot;
   if (isNew) spot = new Spot({ source: 'CURATED', sourceId });
@@ -88,7 +104,8 @@ async function upsertClaimableSpot(seededOwner, data) {
     if (!spot.ownerEditedFields.includes(field)) spot[field] = value;
   }
   await spot.save();
-  const state = spot.ownerId ? 'already claimed, owner kept' : 'waiting to be claimed';
+  if (RESET) await ClaimCode.deleteMany({ spotId: spot._id });
+  const state = spot.ownerId ? 'already claimed, owner kept. Run "npm run demo:reset" to free it' : 'waiting to be claimed with "This is my spot"';
   log(`Coworking space "${data.name}" ${isNew ? 'created' : 'is up to date'} (${state}).`);
   return spot;
 }
@@ -186,7 +203,7 @@ async function main() {
   const ranim = await findOrCreateUser({ fullName: 'Ranim Yahyaoui', email: RANIM_EMAIL, role: 'OWNER', phone: RANIM_PHONE, birthDate: years(28) }, passwordHash);
   if (ranim.role !== 'OWNER') throw new Error(`${RANIM_EMAIL} exists but is not an owner account`);
   const contact = { email: RANIM_EMAIL, phone: DEMO_SPOT_PHONE };
-  await upsertClaimableSpot(ranim, {
+  await upsertClaimableSpot({
     name: 'El Ghazala Cowork Hub',
     type: 'COWORKING',
     description: 'Quiet coworking space next to the El Ghazala technology park, popular with engineering students: open space, meeting room for group work and fast Wi-Fi.',
@@ -205,7 +222,7 @@ async function main() {
     seatsTotal: 40,
     seatsAvailable: 40,
   });
-  await upsertClaimableSpot(ranim, {
+  await upsertClaimableSpot({
     name: 'Ariana Study Lab',
     type: 'COWORKING',
     description: 'Coworking and study space in the centre of Ariana with silent rooms for revision and a whiteboard room for study groups.',

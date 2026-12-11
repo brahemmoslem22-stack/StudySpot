@@ -9,6 +9,7 @@
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "seed": "node scripts/seed.js",
     "seed:demo": "node scripts/seed-demo.js",
+    "demo:reset": "node scripts/seed-demo.js --reset",
     "demo": "node scripts/demo-info.js",
     "test:email": "node scripts/test-email.js",
     "scrape:spots": "node scripts/scrape-spots.js",
