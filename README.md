@@ -95,7 +95,7 @@ The demo accounts all use the password `password123`:
 `npm run seed:demo` adds, with the same password:
 
 - Student: `moslem.brahem@supcom.tn`, friend of `yasmine@demo.tn`
-- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with the email studyspot29@gmail.com and the demo phone 70 000 039. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to studyspot29@gmail.com (printed in the server console when SMTP is not set)
+- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and the demo phone 70 000 039. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
 - Three approved documents (maths course, physics past paper, computer science TD)
 
 ### What to put in `.env`
