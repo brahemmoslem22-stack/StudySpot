@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
 
 import '../config.dart';
+import '../files/save_file.dart';
 
 /// An error from the server, with a message we can show to the user.
 class ApiException implements Exception {
@@ -100,14 +100,11 @@ class Api {
     });
   }
 
-  /// Downloads a file into the app's folder and returns it.
-  Future<File> download(String path, String fileName) async {
+  /// Downloads a file, then opens it (phone) or lets the browser save it (web version).
+  Future<void> downloadAndOpen(String path, String fileName) async {
     final res = await _raw(() => http.get(uri(path), headers: authHeaders));
-    final dir = await getApplicationDocumentsDirectory();
     final safe = fileName.replaceAll(RegExp(r'[^\w.\- ()]'), '_');
-    final file = File('${dir.path}/$safe');
-    await file.writeAsBytes(res.bodyBytes);
-    return file;
+    await saveAndOpenFile(res.bodyBytes, safe);
   }
 
   Future<http.Response> _raw(Future<http.Response> Function() call) async {

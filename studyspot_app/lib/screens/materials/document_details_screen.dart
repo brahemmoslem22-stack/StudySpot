@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../api/api.dart';
+import '../../files/save_file.dart' show savedMessage;
 import '../../models/models.dart';
 import '../../session.dart';
 import '../../theme.dart';
@@ -21,14 +21,13 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   Future<void> _download(StudyDocument d) async {
     setState(() => _downloading = true);
     final ok = await tryApi(context, () async {
-      final file = await api.download(
+      await api.downloadAndOpen(
         '/documents/${d.id}/download',
         d.originalName,
       );
-      await OpenFilex.open(file.path);
     });
     if (mounted) setState(() => _downloading = false);
-    if (ok && mounted) showMessage(context, 'Saved on your phone');
+    if (ok && mounted) showMessage(context, savedMessage);
   }
 
   Future<void> _delete(StudyDocument d) async {

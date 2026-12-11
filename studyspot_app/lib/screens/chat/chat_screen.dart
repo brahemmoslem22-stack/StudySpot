@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../api/api.dart';
 import '../../config.dart';
@@ -160,11 +159,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _openFile(ChatMessage m) async {
     try {
-      final file = await api.download(
+      await api.downloadAndOpen(
         '/chat/messages/${m.id}/attachment',
         m.attachment!.name,
       );
-      await OpenFilex.open(file.path);
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
     }
