@@ -26,8 +26,7 @@ const RANIM_EMAIL = 'ranim.yahyaoui@supcom.ucar.tn';
 // Ranim's address in older versions of this script: her account is moved to the new one.
 const OLD_RANIM_EMAIL = 'ranim.yahyaoui@supcom.tn';
 const RANIM_PHONE = '+216 53 090 039'; // 53090039, written like the other Tunisian numbers in the app
-// Phone listed on the two demo coworking spaces. Demo only: a Tunis landline number, so no real
-// SMS can reach it; in dev mode (no Twilio) the SMS code is printed in the server console.
+// Phone shown on the two demo coworking spaces (contact info only: claim codes go by email)
 const DEMO_SPOT_PHONE = '+216 70 000 039';
 
 const years = (n) => new Date(new Date().getFullYear() - n, 2, 15);

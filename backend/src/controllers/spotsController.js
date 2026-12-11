@@ -4,7 +4,7 @@ const Spot = require('../models/Spot');
 const ClaimCode = require('../models/ClaimCode');
 const { AppError } = require('../middleware/errors');
 const { isOpenAt } = require('../services/openingHours');
-const { sendEmail, sendSms, smsAvailable } = require('../services/notify');
+const { sendEmail } = require('../services/notify');
 
 function toSpot(spot, user) {
   const [lng, lat] = spot.location?.coordinates || [];
@@ -160,19 +160,11 @@ function maskEmail(email) {
   return `${name.slice(0, 2)}${'*'.repeat(Math.max(1, name.length - 2))}@${domain}`;
 }
 
-function maskPhone(phone) {
-  const digits = phone.replace(/\s/g, '');
-  return `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`;
-}
 
 function claimChannels(spot) {
   const channels = [];
   if (spot.email) channels.push({ channel: 'EMAIL', destination: maskEmail(spot.email) });
-  // The phone choice is only offered when an SMS service is set (Android phone or Twilio),
-  // so nobody waits for an SMS that can never arrive.
-  if (spot.phone && smsAvailable()) {
-    channels.push({ channel: 'PHONE', destination: maskPhone(spot.phone) });
-  }
+  // Claim codes are only sent by email
   return channels;
 }
 
@@ -207,16 +199,13 @@ async function requestClaimCode(req, res) {
 
   const text = `Your Study Spot code to manage "${spot.name}" is ${code}. It expires in 10 minutes. If you didn't ask for it, ignore this message.`;
   try {
-    if (channel === 'EMAIL') await sendEmail(spot.email, 'Your Study Spot code', text);
-    else await sendSms(spot.phone, text);
+    await sendEmail(spot.email, 'Your Study Spot code', text);
   } catch (e) {
-    console.error(`Could not send the claim code by ${channel.toLowerCase()} for "${spot.name}":`, e.message);
-    throw new AppError(502, channel === 'EMAIL'
-      ? 'The email could not be sent. Try again later or use another contact method.'
-      : 'The SMS could not be sent. Try again later or use another contact method.');
+    console.error(`Could not send the claim code by email for "${spot.name}":`, e.message);
+    throw new AppError(502, 'The email could not be sent. Try again later.');
   }
 
-  const destination = channel === 'EMAIL' ? maskEmail(spot.email) : maskPhone(spot.phone);
+  const destination = maskEmail(spot.email);
   res.json({ sent: true, destination });
 }
 

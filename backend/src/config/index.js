@@ -18,17 +18,6 @@ const config = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || 'Study Spot <studyspot29@gmail.com>',
   },
-  // Free SMS through your own Android phone with the "SMS Gateway for Android" app (cloud mode)
-  androidSms: {
-    url: process.env.ANDROID_SMS_URL || 'https://api.sms-gate.app/3rdparty/v1/message',
-    user: process.env.ANDROID_SMS_USER || '',
-    pass: process.env.ANDROID_SMS_PASS || '',
-  },
-  twilio: {
-    sid: process.env.TWILIO_ACCOUNT_SID || '',
-    token: process.env.TWILIO_AUTH_TOKEN || '',
-    from: process.env.TWILIO_FROM_NUMBER || '',
-  },
 
   scraper: {
     enabled: process.env.SCRAPER_ENABLED !== 'false',

@@ -220,7 +220,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'After sign-up, find your space in the list and claim it. We send a code to the email or phone listed for that space.',
+                      'After sign-up, find your space in the list and claim it. We send a code to the email listed for that space.',
                       style: TextStyle(color: AppColors.muted),
                     ),
                   ],

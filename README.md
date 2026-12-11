@@ -44,7 +44,7 @@ Every time the codespace opens, it fills the demo data (`npm run seed` and `npm 
 
 Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.ucar.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
 
-### Real emails and SMS for the claim codes (optional)
+### Real emails for the claim codes (optional)
 
 Without any setting, the claim code ("This is my spot") is printed in the Codespace terminal on a `[dev mode]` line: copy it into the app. To send real codes, add these secrets at https://github.com/settings/codespaces (pick this repository), then restart the Codespace. `.devcontainer/secrets.sh` copies them into `backend/.env`, which never goes to GitHub.
 
@@ -52,10 +52,8 @@ Without any setting, the claim code ("This is my spot") is printed in the Codesp
 |---|---|---|
 | `SMTP_PASS` | email | the 16-letter [app password](https://myaccount.google.com/apppasswords) of `studyspot29@gmail.com`, the account that sends the codes (2-step verification must be on) |
 | `SMTP_USER` | email | only to send from another Gmail address |
-| `ANDROID_SMS_USER`, `ANDROID_SMS_PASS` | SMS (free) | from the [SMS Gateway for Android](https://github.com/capcom6/android-sms-gateway) app on an Android phone with a SIM: turn on **Cloud Server**, tap **Start Service**, copy the username and password. The phone sends the SMS with its own SIM, so it must stay on and online. Used instead of Twilio when set. |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | SMS (paid) | from https://console.twilio.com. A trial account only sends to numbers you verified in Twilio. |
 
-Phone numbers like `+216 53 090 039` or `53 090 039` are turned into `+21653090039` before the SMS is sent. When the Codespace opens, the terminal says if codes go by real email/SMS or are printed. Without an SMS service (Android phone or Twilio), the app only offers the email choice: the phone choice appears once one is set. Email not arriving? Run `npm run test:email -- your@address` in `backend/`: it shows the settings, the exact error from Gmail, and sends a test email.
+Claim codes are only sent by email. When the Codespace opens, the terminal says if codes go by real email or are printed. Email not arriving? Run `npm run test:email -- your@address` in `backend/`: it shows the settings, the exact error from Gmail, and sends a test email.
 
 Next time, open it from https://github.com/codespaces. It starts in about a minute. A codespace stops on its own after 30 minutes without use. GitHub gives free accounts a monthly allowance (about 60 hours on the default machine).
 
@@ -105,7 +103,6 @@ The demo accounts all use the password `password123`:
 | `MONGODB_URI` | yes | Your MongoDB address |
 | `JWT_SECRET` | yes | Any long random text |
 | `SMTP_*` | for real claim codes | Sends the 6-digit claim codes by email. A Gmail account with an [app password](https://myaccount.google.com/apppasswords) works for free. Without it, codes are printed in the server console, which is fine for testing. |
-| `TWILIO_*` | optional | Sends claim codes by SMS. Twilio is paid, so it is off by default. |
 | `ANTHROPIC_API_KEY` | optional | Turns on the AI document check (see "Choices"). Without it, the free checker is used. |
 | `AI_MODEL` | optional | `claude-opus-5-5` by default. Set `claude-haiku-5-5` to pay less. |
 

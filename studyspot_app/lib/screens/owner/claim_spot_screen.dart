@@ -159,7 +159,7 @@ class _ClaimSpotScreenState extends State<ClaimSpotScreen> {
                   FieldError(_error),
                   const SizedBox(height: 20),
                   const Text(
-                    'No access to this email or phone? The spot stays unclaimed. You can still add your business as a new spot.',
+                    'No access to this email? The spot stays unclaimed. You can still add your business as a new spot.',
                     style: TextStyle(color: AppColors.muted, fontSize: 13),
                   ),
                 ],

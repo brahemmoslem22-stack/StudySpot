@@ -57,7 +57,7 @@ class _MySpotsScreenState extends State<MySpotsScreen> {
                         EmptyState(
                           icon: Icons.storefront,
                           title: 'No spot yet',
-                          message: 'Open "All spots", find your coworking space or café and tap "This is my spot". We send a code to the email or phone listed for it.\n\nNot in the list? Add it with the button below.',
+                          message: 'Open "All spots", find your coworking space or café and tap "This is my spot". We send a code to the email listed for it.\n\nNot in the list? Add it with the button below.',
                         ),
                       ],
                     );

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// A one-time code sent to the email or phone found for a spot when someone claims it.
+// A one-time code sent to the email found for a spot when someone claims it.
 const claimCodeSchema = new mongoose.Schema({
   spotId: { type: mongoose.Schema.Types.ObjectId, ref: 'Spot', required: true },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

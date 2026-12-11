@@ -143,11 +143,3 @@ test('age: counted in full calendar years, 18 is the minimum', () => {
   assert.strictEqual(parseBirthDate('not a date'), null);
   assert.strictEqual(parseBirthDate('2999-01-01'), null);
 });
-
-test('phone numbers are sent to Twilio in international format', () => {
-  const { toInternationalPhone } = require('../src/services/notify');
-  assert.equal(toInternationalPhone('+216 53 090 039'), '+21653090039');
-  assert.equal(toInternationalPhone('53 090 039'), '+21653090039');
-  assert.equal(toInternationalPhone('00216 53-090-039'), '+21653090039');
-  assert.equal(toInternationalPhone('+33 6 12 34 56 78'), '+33612345678');
-});

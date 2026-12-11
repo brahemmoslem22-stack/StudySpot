@@ -6,7 +6,7 @@ WELCOME="$(cd .. && pwd)/.devcontainer/welcome.sh"
 # Every new terminal shows the demo accounts and commands (added once)
 grep -qs "studyspot-welcome" ~/.bashrc || echo "[ -f \"$WELCOME\" ] && bash \"$WELCOME\" # studyspot-welcome" >> ~/.bashrc
 
-# Email and SMS settings from the Codespaces secrets (see secrets.sh)
+# Email settings from the Codespaces secrets (see secrets.sh)
 bash "$(cd .. && pwd)/.devcontainer/secrets.sh"
 
 URL="https://${CODESPACE_NAME:-localhost}-4000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
