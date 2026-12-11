@@ -44,6 +44,18 @@ Every time the codespace opens, it fills the demo data (`npm run seed` and `npm 
 
 Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
 
+### Real emails and SMS for the claim codes (optional)
+
+Without any setting, the claim code ("This is my spot") is printed in the Codespace terminal on a `[dev mode]` line: copy it into the app. To send real codes, add these secrets at https://github.com/settings/codespaces (pick this repository), then restart the Codespace. `.devcontainer/secrets.sh` copies them into `backend/.env`, which never goes to GitHub.
+
+| Secret | For | Value |
+|---|---|---|
+| `SMTP_USER` | email | the Gmail address that sends the codes |
+| `SMTP_PASS` | email | its 16-letter [app password](https://myaccount.google.com/apppasswords) (2-step verification must be on) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | SMS (paid) | from https://console.twilio.com. A trial account only sends to numbers you verified in Twilio. |
+
+Phone numbers like `+216 53 090 039` or `53 090 039` are turned into `+21653090039` before the SMS is sent. When the Codespace opens, the terminal says if codes go by real email/SMS or are printed.
+
 Next time, open it from https://github.com/codespaces. It starts in about a minute. A codespace stops on its own after 30 minutes without use. GitHub gives free accounts a monthly allowance (about 60 hours on the default machine).
 
 The web version can't upload or download files (documents, chat files), because those use phone features. Everything else works. Use the phone app for uploads.

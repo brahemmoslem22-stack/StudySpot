@@ -20,7 +20,21 @@ async function sendEmail(to, subject, text) {
   return { devMode: false };
 }
 
+/**
+ * Twilio needs numbers like +21653090039. Spots store them for people to read
+ * ("+216 53 090 039", "53 090 039", "00216 53..."), so spaces and dashes are removed
+ * and an 8-digit Tunisian number gets +216 in front.
+ */
+function toInternationalPhone(phone) {
+  let digits = String(phone).replace(/[^\d+]/g, '');
+  if (digits.startsWith('00')) digits = `+${digits.slice(2)}`;
+  if (/^\d{8}$/.test(digits)) digits = `+216${digits}`;
+  if (/^216\d{8}$/.test(digits)) digits = `+${digits}`;
+  return digits;
+}
+
 async function sendSms(to, text) {
+  to = toInternationalPhone(to);
   if (!config.twilio.sid || !config.twilio.token || !config.twilio.from) {
     console.log(`[dev mode] SMS to ${to}: ${text}`);
     return { devMode: true };
@@ -42,4 +56,4 @@ function smsAvailable() {
   return Boolean(config.twilio.sid && config.twilio.token && config.twilio.from);
 }
 
-module.exports = { sendEmail, sendSms, smsAvailable };
+module.exports = { sendEmail, sendSms, smsAvailable, toInternationalPhone };

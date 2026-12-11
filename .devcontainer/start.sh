@@ -14,6 +14,9 @@ if curl -fs http://localhost:4000/api/health >/dev/null 2>&1; then
   exit 0
 fi
 
+# Email and SMS settings from the Codespaces secrets (see secrets.sh)
+bash "$(cd .. && pwd)/.devcontainer/secrets.sh"
+
 echo "==> Filling the demo data"
 npm run seed
 npm run seed:demo
