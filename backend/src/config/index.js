@@ -14,9 +14,9 @@ const config = {
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT || 465),
-    user: process.env.SMTP_USER || 'studyspot@gmail.com',
+    user: process.env.SMTP_USER || 'studyspot29@gmail.com',
     pass: process.env.SMTP_PASS || '',
-    from: process.env.MAIL_FROM || 'Study Spot <studyspot@gmail.com>',
+    from: process.env.MAIL_FROM || 'Study Spot <studyspot29@gmail.com>',
   },
   twilio: {
     sid: process.env.TWILIO_ACCOUNT_SID || '',

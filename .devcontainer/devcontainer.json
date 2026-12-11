@@ -29,10 +29,10 @@
   },
   "secrets": {
     "SMTP_USER": {
-      "description": "Only if the codes are not sent from studyspot@gmail.com: the Gmail address that sends them"
+      "description": "Only if the codes are not sent from studyspot29@gmail.com: the Gmail address that sends them"
     },
     "SMTP_PASS": {
-      "description": "16-letter app password of studyspot@gmail.com (without it, codes are printed in the terminal)",
+      "description": "16-letter app password of studyspot29@gmail.com (without it, codes are printed in the terminal)",
       "documentationUrl": "https://myaccount.google.com/apppasswords"
     },
     "TWILIO_ACCOUNT_SID": {

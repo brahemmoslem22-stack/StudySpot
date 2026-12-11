@@ -1,7 +1,7 @@
 const nodemailer = require('nodemailer');
 const config = require('../config');
 
-// Sends the owner claim code by email (the studyspot@gmail.com account, with an app password)
+// Sends the owner claim code by email (the studyspot29@gmail.com account, with an app password)
 // or by SMS (Twilio, optional and paid). Without settings, the code is printed in the
 // server console so you can still test the app on your computer.
 

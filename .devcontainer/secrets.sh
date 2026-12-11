@@ -4,7 +4,7 @@
 # after the Codespace restarts. Secrets are never written to GitHub: .env is in .gitignore.
 #
 # Add the secrets at https://github.com/settings/codespaces (choose this repository):
-#   Email (Gmail):  SMTP_PASS = the 16-letter app password of studyspot@gmail.com
+#   Email (Gmail):  SMTP_PASS = the 16-letter app password of studyspot29@gmail.com
 #                   (SMTP_USER only if you send from another Gmail address)
 #   SMS (Twilio):   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER (optional, paid)
 # Optional: SMTP_HOST (default smtp.gmail.com), SMTP_PORT (default 465), MAIL_FROM.
@@ -37,8 +37,8 @@ fi
 grep -q "^SMTP_HOST=." .env || set_env SMTP_HOST smtp.gmail.com
 # Codes are sent from the Study Spot account unless another address was given
 if ! grep -q "^SMTP_USER=." .env; then
-  set_env SMTP_USER studyspot@gmail.com
-  set_env MAIL_FROM "Study Spot <studyspot@gmail.com>"
+  set_env SMTP_USER studyspot29@gmail.com
+  set_env MAIL_FROM "Study Spot <studyspot29@gmail.com>"
 fi
 
 value_of() { grep "^$1=" .env | head -1 | cut -d= -f2-; }
