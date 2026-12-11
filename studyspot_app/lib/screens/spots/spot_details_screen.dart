@@ -173,6 +173,10 @@ class _SpotDetailsScreenState extends State<SpotDetailsScreen> {
                             switch (spot.source) {
                               'OSM' => 'Data from OpenStreetMap contributors.',
                               'WORKIN' => 'Data collected from workin.space.',
+                              'CURATED' when spot.sourceUrl.isEmpty && spot.hasOwner =>
+                                'Claimed and managed by its owner.',
+                              'CURATED' when spot.sourceUrl.isEmpty =>
+                                'Listed by Study Spot. Is this your space? Claim it with "This is my spot".',
                               'CURATED' => 'Contact details checked on the space\'s official website.',
                               _ => 'Added by the owner.',
                             },

@@ -38,7 +38,7 @@ Every time the codespace opens, it fills the demo data (`npm run seed` and `npm 
 | --- | --- |
 | `npm run demo` | Shows what is in the database: accounts, friends, owners and their spots, groups, documents |
 | `npm run seed` | Demo accounts, study groups and the real Tunis spots |
-| `npm run seed:demo` | Moslem and Yasmine as friends, Ranim's coworking spaces, 3 documents |
+| `npm run seed:demo` | Moslem and Yasmine as friends, two coworking spaces Ranim can claim, 3 documents |
 | `npm run dev` | Starts the server (already started when the codespace opens) |
 | `npm test` | Runs the backend tests |
 
@@ -82,7 +82,7 @@ The demo accounts all use the password `password123`:
 `npm run seed:demo` adds, with the same password:
 
 - Student: `moslem.brahem@supcom.tn`, friend of `yasmine@demo.tn`
-- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), with two coworking spaces in Ariana
+- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and phone. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
 - Three approved documents (maths course, physics past paper, computer science TD)
 
 ### What to put in `.env`

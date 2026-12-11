@@ -1,7 +1,9 @@
 // Adds extra demo data on top of `npm run seed`:   npm run seed:demo
 //  1. Students: yasmine@demo.tn (found, or created if missing) and moslem.brahem@supcom.tn
 //  2. Yasmine and Moslem become friends (they see each other in their friends list)
-//  3. Owner: ranim.yahyaoui@supcom.tn, with two coworking spaces that use her email and phone
+//  3. Owner: ranim.yahyaoui@supcom.tn, and two coworking spaces listed with her email and phone.
+//     The spaces have no owner yet: Ranim opens one and taps "This is my spot" to claim it
+//     with the code sent to her email (printed in the server console when SMTP is not set).
 //  4. Three approved study documents, with a real PDF file each so they can be downloaded
 // Safe to run again: nothing is created twice, existing passwords are never changed and
 // fields an owner edited in the app are kept ("the owner wins").
@@ -56,16 +58,34 @@ async function makeFriends(a, b) {
   log(`${a.fullName} and ${b.fullName} are now friends.`);
 }
 
-/** Adds or updates a spot that belongs to an owner, keeping the fields the owner edited. */
-async function upsertOwnerSpot(owner, data) {
-  let spot = await Spot.findOne({ source: 'OWNER', ownerId: owner._id, name: data.name });
+/**
+ * Adds or updates a coworking space that an owner can claim with "This is my spot".
+ * The space is listed without an owner. Once someone has claimed it in the app, their
+ * ownership and the fields they edited are kept ("the owner wins").
+ * Spaces made by older versions of this script were already given to the owner
+ * (source OWNER): they are turned back into claimable spaces.
+ */
+async function upsertClaimableSpot(seededOwner, data) {
+  const sourceId = `demo-${data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  let spot = await Spot.findOne({ source: 'CURATED', sourceId });
+  if (!spot) {
+    spot = await Spot.findOne({ source: 'OWNER', ownerId: seededOwner._id, name: data.name });
+    if (spot) {
+      spot.source = 'CURATED';
+      spot.sourceId = sourceId;
+      spot.ownerId = null;
+      spot.ownerEditedFields = [];
+      log(`Coworking space "${data.name}" no longer has an owner: it can be claimed with "This is my spot".`);
+    }
+  }
   const isNew = !spot;
-  if (isNew) spot = new Spot({ source: 'OWNER', ownerId: owner._id });
+  if (isNew) spot = new Spot({ source: 'CURATED', sourceId });
   for (const [field, value] of Object.entries(data)) {
     if (!spot.ownerEditedFields.includes(field)) spot[field] = value;
   }
   await spot.save();
-  log(`Coworking space "${data.name}" ${isNew ? 'created' : 'is up to date'} (owner: ${owner.email}).`);
+  const state = spot.ownerId ? 'already claimed, owner kept' : 'waiting to be claimed';
+  log(`Coworking space "${data.name}" ${isNew ? 'created' : 'is up to date'} (${state}).`);
   return spot;
 }
 
@@ -154,11 +174,11 @@ async function main() {
   await makeFriends(yasmine, moslem);
 
   // 2. Owner and coworking spaces
-  console.log('\n— Owner and coworking spaces —');
+  console.log('\n— Owner and coworking spaces to claim —');
   const ranim = await findOrCreateUser({ fullName: 'Ranim Yahyaoui', email: RANIM_EMAIL, role: 'OWNER', phone: RANIM_PHONE, birthDate: years(28) }, passwordHash);
   if (ranim.role !== 'OWNER') throw new Error(`${RANIM_EMAIL} exists but is not an owner account`);
   const contact = { email: RANIM_EMAIL, phone: RANIM_PHONE };
-  await upsertOwnerSpot(ranim, {
+  await upsertClaimableSpot(ranim, {
     name: 'El Ghazala Cowork Hub',
     type: 'COWORKING',
     description: 'Quiet coworking space next to the El Ghazala technology park, popular with engineering students: open space, meeting room for group work and fast Wi-Fi.',
@@ -177,7 +197,7 @@ async function main() {
     seatsTotal: 40,
     seatsAvailable: 40,
   });
-  await upsertOwnerSpot(ranim, {
+  await upsertClaimableSpot(ranim, {
     name: 'Ariana Study Lab',
     type: 'COWORKING',
     description: 'Coworking and study space in the centre of Ariana with silent rooms for revision and a whiteboard room for study groups.',
@@ -246,6 +266,7 @@ async function main() {
 
   console.log(`\nDone. New accounts use the password "${DEFAULT_PASSWORD}":`);
   console.log('  student: moslem.brahem@supcom.tn   owner: ranim.yahyaoui@supcom.tn');
+  console.log('Ranim claims her coworking spaces in the app with "This is my spot".');
 }
 
 main()

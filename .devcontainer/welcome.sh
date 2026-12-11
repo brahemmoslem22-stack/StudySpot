@@ -12,7 +12,7 @@ cat <<MSG
  Commands (run them in the backend folder: cd backend)
    npm run demo        show what is in the database (accounts, friends, spots, documents)
    npm run seed        demo accounts, groups and real Tunis spots
-   npm run seed:demo   Moslem + Yasmine friends, Ranim's coworking spaces, 3 documents
+   npm run seed:demo   Moslem + Yasmine friends, 2 spaces for Ranim to claim, 3 documents
    npm run dev         start the server (it starts on its own when you open the Codespace)
    npm test            run the backend tests
  Show this again: bash .devcontainer/welcome.sh
