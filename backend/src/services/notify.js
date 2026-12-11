@@ -1,12 +1,12 @@
 const nodemailer = require('nodemailer');
 const config = require('../config');
 
-// Sends the owner claim code by email (any SMTP account, e.g. Gmail with an app password)
+// Sends the owner claim code by email (the studyspot@gmail.com account, with an app password)
 // or by SMS (Twilio, optional and paid). Without settings, the code is printed in the
 // server console so you can still test the app on your computer.
 
 async function sendEmail(to, subject, text) {
-  if (!config.smtp.host || !config.smtp.user) {
+  if (!config.smtp.host || !config.smtp.user || !config.smtp.pass) {
     console.log(`[dev mode] Email to ${to}: ${subject}\n${text}`);
     return { devMode: true };
   }

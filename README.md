@@ -50,8 +50,8 @@ Without any setting, the claim code ("This is my spot") is printed in the Codesp
 
 | Secret | For | Value |
 |---|---|---|
-| `SMTP_USER` | email | the Gmail address that sends the codes |
-| `SMTP_PASS` | email | its 16-letter [app password](https://myaccount.google.com/apppasswords) (2-step verification must be on) |
+| `SMTP_PASS` | email | the 16-letter [app password](https://myaccount.google.com/apppasswords) of `studyspot@gmail.com`, the account that sends the codes (2-step verification must be on) |
+| `SMTP_USER` | email | only to send from another Gmail address |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | SMS (paid) | from https://console.twilio.com. A trial account only sends to numbers you verified in Twilio. |
 
 Phone numbers like `+216 53 090 039` or `53 090 039` are turned into `+21653090039` before the SMS is sent. When the Codespace opens, the terminal says if codes go by real email/SMS or are printed.
@@ -94,7 +94,7 @@ The demo accounts all use the password `password123`:
 `npm run seed:demo` adds, with the same password:
 
 - Student: `moslem.brahem@supcom.tn`, friend of `yasmine@demo.tn`
-- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and phone. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
+- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and the demo phone 70 000 039. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
 - Three approved documents (maths course, physics past paper, computer science TD)
 
 ### What to put in `.env`
