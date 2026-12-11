@@ -22,7 +22,9 @@ function errorHandler(err, req, res, next) {
 
   const status = err.status || 500;
   if (status >= 500) console.error(err);
-  res.status(status).json({ error: status >= 500 ? 'Something went wrong on the server' : err.message, fields: err.fields });
+  // Unexpected crashes stay hidden; errors we throw on purpose (AppError) keep their message
+  const message = status >= 500 && !(err instanceof AppError) ? 'Something went wrong on the server' : err.message;
+  res.status(status).json({ error: message, fields: err.fields });
 }
 
 module.exports = { AppError, notFoundRoute, errorHandler };
