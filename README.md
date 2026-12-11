@@ -58,7 +58,7 @@ Claim codes are only sent by email. When the Codespace opens, the terminal says 
 
 Next time, open it from https://github.com/codespaces. It starts in about a minute. A codespace stops on its own after 30 minutes without use. GitHub gives free accounts a monthly allowance (about 60 hours on the default machine).
 
-The web version can't upload or download files (documents, chat files), because those use phone features. Everything else works. Use the phone app for uploads.
+In the web version, downloads (documents, chat files) go to your browser's Downloads folder. Uploading files uses phone features, so use the phone app for uploads. Everything else works.
 
 ### Get the app on your Android phone
 
