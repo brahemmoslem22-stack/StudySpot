@@ -7,7 +7,7 @@ cat <<MSG
  ------------------------------------------------------------------
  Accounts (password: password123)
    student  yasmine@demo.tn          student  moslem.brahem@supcom.tn
-   owner    owner@demo.tn            owner    ranim.yahyaoui@supcom.tn
+   owner    owner@demo.tn            owner    ranim.yahyaoui@supcom.ucar.tn
 
  Commands (run them in the backend folder: cd backend)
    npm run demo        show what is in the database (accounts, friends, spots, documents)

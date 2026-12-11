@@ -1,7 +1,7 @@
 // Adds extra demo data on top of `npm run seed`:   npm run seed:demo
 //  1. Students: yasmine@demo.tn (found, or created if missing) and moslem.brahem@supcom.tn
 //  2. Yasmine and Moslem become friends (they see each other in their friends list)
-//  3. Owner: ranim.yahyaoui@supcom.tn, and two coworking spaces listed with her email and a demo phone.
+//  3. Owner: ranim.yahyaoui@supcom.ucar.tn, and two coworking spaces listed with her email and a demo phone.
 //     The spaces have no owner yet: Ranim opens one and taps "This is my spot" to claim it
 //     with the code sent to her email (printed in the server console when SMTP is not set).
 //  4. Three approved study documents, with a real PDF file each so they can be downloaded
@@ -22,7 +22,9 @@ const { checkDocumentCategory } = require('../src/data/exams');
 const { filePath } = require('../src/middleware/upload');
 
 const DEFAULT_PASSWORD = 'password123';
-const RANIM_EMAIL = 'ranim.yahyaoui@supcom.tn';
+const RANIM_EMAIL = 'ranim.yahyaoui@supcom.ucar.tn';
+// Ranim's address in older versions of this script: her account is moved to the new one.
+const OLD_RANIM_EMAIL = 'ranim.yahyaoui@supcom.tn';
 const RANIM_PHONE = '+216 53 090 039'; // 53090039, written like the other Tunisian numbers in the app
 // Phone listed on the two demo coworking spaces. Demo only: a Tunis landline number, so no real
 // SMS can reach it; in dev mode (no Twilio) the SMS code is printed in the server console.
@@ -178,6 +180,10 @@ async function main() {
 
   // 2. Owner and coworking spaces
   console.log('\n— Owner and coworking spaces to claim —');
+  if (!(await User.exists({ email: RANIM_EMAIL }))) {
+    const moved = await User.findOneAndUpdate({ email: OLD_RANIM_EMAIL }, { $set: { email: RANIM_EMAIL } });
+    if (moved) log(`Ranim's account moved from ${OLD_RANIM_EMAIL} to ${RANIM_EMAIL} (same password).`);
+  }
   const ranim = await findOrCreateUser({ fullName: 'Ranim Yahyaoui', email: RANIM_EMAIL, role: 'OWNER', phone: RANIM_PHONE, birthDate: years(28) }, passwordHash);
   if (ranim.role !== 'OWNER') throw new Error(`${RANIM_EMAIL} exists but is not an owner account`);
   const contact = { email: RANIM_EMAIL, phone: DEMO_SPOT_PHONE };
@@ -268,7 +274,7 @@ async function main() {
   });
 
   console.log(`\nDone. New accounts use the password "${DEFAULT_PASSWORD}":`);
-  console.log('  student: moslem.brahem@supcom.tn   owner: ranim.yahyaoui@supcom.tn');
+  console.log('  student: moslem.brahem@supcom.tn   owner: ranim.yahyaoui@supcom.ucar.tn');
   console.log('Ranim claims her coworking spaces in the app with "This is my spot".');
 }
 

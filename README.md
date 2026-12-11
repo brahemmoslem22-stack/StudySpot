@@ -42,7 +42,7 @@ Every time the codespace opens, it fills the demo data (`npm run seed` and `npm 
 | `npm run dev` | Starts the server (already started when the codespace opens) |
 | `npm test` | Runs the backend tests |
 
-Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
+Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.ucar.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
 
 ### Real emails and SMS for the claim codes (optional)
 
@@ -95,7 +95,7 @@ The demo accounts all use the password `password123`:
 `npm run seed:demo` adds, with the same password:
 
 - Student: `moslem.brahem@supcom.tn`, friend of `yasmine@demo.tn`
-- Owner: `ranim.yahyaoui@supcom.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and the demo phone 70 000 039. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
+- Owner: `ranim.yahyaoui@supcom.ucar.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and the demo phone 70 000 039. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
 - Three approved documents (maths course, physics past paper, computer science TD)
 
 ### What to put in `.env`
