@@ -2,7 +2,8 @@ const nodemailer = require('nodemailer');
 const config = require('../config');
 
 // Sends the owner claim code by email (the studyspot29@gmail.com account, with an app password)
-// or by SMS (Twilio, optional and paid). Without settings, the code is printed in the
+// or by SMS: through your own Android phone with the free "SMS Gateway for Android" app,
+// or with Twilio (paid). Without settings, the code is printed in the
 // server console so you can still test the app on your computer.
 
 async function sendEmail(to, subject, text) {
@@ -33,8 +34,27 @@ function toInternationalPhone(phone) {
   return digits;
 }
 
+function androidSmsAvailable() {
+  return Boolean(config.androidSms.user && config.androidSms.pass);
+}
+
+/** Asks the Android phone (SMS Gateway for Android app) to send the SMS with its own SIM. */
+async function sendSmsWithAndroid(to, text) {
+  const res = await fetch(config.androidSms.url, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Basic ' + Buffer.from(`${config.androidSms.user}:${config.androidSms.pass}`).toString('base64'),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ textMessage: { text }, phoneNumbers: [to] }),
+  });
+  if (!res.ok) throw new Error(`SMS failed: the Android phone gateway answered ${res.status}`);
+  return { devMode: false };
+}
+
 async function sendSms(to, text) {
   to = toInternationalPhone(to);
+  if (androidSmsAvailable()) return sendSmsWithAndroid(to, text);
   if (!config.twilio.sid || !config.twilio.token || !config.twilio.from) {
     console.log(`[dev mode] SMS to ${to}: ${text}`);
     return { devMode: true };
@@ -53,7 +73,7 @@ async function sendSms(to, text) {
 }
 
 function smsAvailable() {
-  return Boolean(config.twilio.sid && config.twilio.token && config.twilio.from);
+  return androidSmsAvailable() || Boolean(config.twilio.sid && config.twilio.token && config.twilio.from);
 }
 
 module.exports = { sendEmail, sendSms, smsAvailable, toInternationalPhone };

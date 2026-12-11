@@ -35,6 +35,13 @@
       "description": "16-letter app password of studyspot29@gmail.com (without it, codes are printed in the terminal)",
       "documentationUrl": "https://myaccount.google.com/apppasswords"
     },
+    "ANDROID_SMS_USER": {
+      "description": "Free SMS: username shown in the SMS Gateway for Android app (Cloud Server)",
+      "documentationUrl": "https://github.com/capcom6/android-sms-gateway"
+    },
+    "ANDROID_SMS_PASS": {
+      "description": "Free SMS: password shown in the SMS Gateway for Android app (Cloud Server)"
+    },
     "TWILIO_ACCOUNT_SID": {
       "description": "Twilio account SID, to send codes by SMS (optional, paid)",
       "documentationUrl": "https://console.twilio.com"
