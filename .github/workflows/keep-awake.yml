@@ -1,0 +1,15 @@
+# Keeps the free Render server awake so the APK answers at once at any time.
+# Calls the API every 10 minutes (a free Render service sleeps after 15 minutes without requests).
+name: Keep server awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the API
+        run: curl --silent --show-error --max-time 120 --retry 2 https://studyspot-api-g1y3.onrender.com/api/health

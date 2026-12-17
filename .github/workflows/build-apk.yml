@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "Server address (your Codespace link, ends with -4000.app.github.dev)"
+        description: "Server address (Render: https://studyspot-api-g1y3.onrender.com, or a Codespace link ending with -4000.app.github.dev)"
         required: true
 
 permissions:
