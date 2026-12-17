@@ -45,6 +45,16 @@ Every time the codespace opens, it fills the demo data (`npm run seed` and `npm 
 
 Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.ucar.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
 
+### Always-on server for the APK (free, no Codespace)
+
+The APK needs a server that is always reachable. `render.yaml` deploys the API for free on Render, with the database on MongoDB Atlas:
+
+1. **Database**: on https://www.mongodb.com/cloud/atlas create a free cluster, a database user, and in *Network Access* allow `0.0.0.0/0`. Copy the connection string (`mongodb+srv://...`) and add `/studyspot` before the `?`.
+2. **Server**: on https://render.com, *New > Blueprint*, pick this repository. Paste the connection string in `MONGODB_URI` and the Gmail app password in `SMTP_PASS`. The API is then at `https://studyspot-api.onrender.com` (or the name Render gives).
+3. **APK**: *Actions > Build Android app > Run workflow* with that address. The new APK works without any Codespace.
+
+On the free plan the server sleeps after 15 minutes without requests and takes about a minute to wake up: open `https://<your address>/api/health` once before a demo. Files uploaded by users are lost when it sleeps (the 3 demo documents are put back on every start).
+
 ### Real emails for the claim codes (optional)
 
 Without any setting, the claim code ("This is my spot") is printed in the Codespace terminal on a `[dev mode]` line: copy it into the app. To send real codes, add these secrets at https://github.com/settings/codespaces (pick this repository), then restart the Codespace. `.devcontainer/secrets.sh` copies them into `backend/.env`, which never goes to GitHub.

@@ -1,0 +1,24 @@
+# One-click deployment of the Study Spot API on Render (free plan).
+# Render: New > Blueprint > pick this repository. It asks for MONGODB_URI and SMTP_PASS.
+services:
+  - type: web
+    name: studyspot-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    # The demo data (accounts, spots, the 3 demo PDFs) is put back on every start:
+    # a free Render service loses its local files when it goes to sleep.
+    startCommand: npm run seed && npm run seed:demo && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: SMTP_PASS
+        sync: false
