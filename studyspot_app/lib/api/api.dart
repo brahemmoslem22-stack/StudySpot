@@ -110,7 +110,8 @@ class Api {
   Future<http.Response> _raw(Future<http.Response> Function() call) async {
     http.Response res;
     try {
-      res = await call().timeout(const Duration(seconds: 60));
+      // 2 minutes: a free hosted server (Render) can take about a minute to wake up
+      res = await call().timeout(const Duration(seconds: 120));
     } on SocketException {
       throw ApiException(
         'No connection to the server. Check your internet and the API address.',
@@ -119,7 +120,7 @@ class Api {
       throw ApiException('No connection to the server.');
     } catch (e) {
       if (e is ApiException) rethrow;
-      throw ApiException('The server did not answer. Try again.');
+      throw ApiException('The server is waking up. Try again in a minute.');
     }
     if (res.statusCode >= 400) {
       String message = 'Something went wrong (${res.statusCode})';
