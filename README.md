@@ -55,6 +55,19 @@ The APK needs a server that is always reachable. `render.yaml` deploys the API f
 
 On the free plan the server sleeps after 15 minutes without requests and takes about a minute to wake up: open `https://<your address>/api/health` once before a demo. Files uploaded by users are lost when it sleeps (the 3 demo documents are put back on every start).
 
+### Always-on server on Azure (no sleep)
+
+With Azure for Students (school email, no credit card), the API runs on Azure App Service with **Always On**, so the APK answers at once at any time and uploaded files are kept.
+
+1. **Database**: MongoDB Atlas free cluster, as above (`MONGODB_URI`).
+2. **Web App**: in the Azure portal, *Create > Web App*: Publish *Code*, Runtime *Node 22 LTS*, OS *Linux*, pricing plan *Basic B1*.
+3. **Settings** of the Web App:
+   - *Environment variables*: `MONGODB_URI`, `JWT_SECRET` (a random text of 32+ characters), `SMTP_PASS`, `NODE_ENV` = `production`, `UPLOAD_DIR` = `/home/uploads`, `SCM_DO_BUILD_DURING_DEPLOYMENT` = `false`.
+   - *Configuration > General settings*: Startup command `npm run seed && npm run seed:demo && npm start`, and **Always On** = On.
+4. **GitHub**: download the Web App's *publish profile*, then in this repository *Settings > Secrets and variables > Actions* add the secret `AZURE_WEBAPP_PUBLISH_PROFILE` (the file's content) and the variable `AZURE_WEBAPP_NAME` (the Web App's name).
+5. *Actions > Deploy API to Azure > Run workflow*. Check `https://<name>.azurewebsites.net/api/health`.
+6. *Actions > Build Android app > Run workflow* with `https://<name>.azurewebsites.net`.
+
 ### Real emails for the claim codes (optional)
 
 Without any setting, the claim code ("This is my spot") is printed in the Codespace terminal on a `[dev mode]` line: copy it into the app. To send real codes, add these secrets at https://github.com/settings/codespaces (pick this repository), then restart the Codespace. `.devcontainer/secrets.sh` copies them into `backend/.env`, which never goes to GitHub.
