@@ -1,236 +1,194 @@
-# Study Spot
+# StudySpot
 
-A mobile app for Tunisian students:
+**StudySpot** is a mobile app for students in Tunisia. It brings together, in one app, three things students need when revising: finding a place to study, revising in a group, and finding reliable exam documents.
 
-1. **Spots**: find a place to study (coworking spaces, cafés, libraries), on a list or a map.
-2. **Groups**: find or create a study group, with filters and a match score, then chat with it.
-3. **Materials**: find and share documents for national exams (Concours ingénieurs / prépa, medicine & pharmacy, Bac, lycées and collèges pilotes).
-
-There are two account types:
-
-- **Students** use spots, groups, friends, chat and materials.
-- **Coworking owners** claim the spots that were found by scraping, add missing ones, and keep them up to date (open or closed, free seats, prices, hours and so on).
-
-Guests can look around without an account.
-
-```
-studyspot/
-├── backend/        Node.js 22 + Express 5 + MongoDB (Mongoose)
-└── studyspot_app/  Flutter app (Android + iOS)
-```
+Mobile Project, SUP'COM, supervised by Mme Maroua Nouioua.
 
 ---
 
-## 0. Run everything on GitHub (nothing to install)
+## 1. The project and its main features
+
+### Two account types
+
+- **Student**: looks for places, joins groups, chats and shares documents.
+- **Owner** (manager of a coworking space, café or library): claims and manages their places.
+- A **guest** can browse places and documents without an account.
+
+### Features
+
+| Area | What the app does |
+|---|---|
+| **Study spots** | List and map (OpenStreetMap), "open now" and "free seats" filters, sorting by distance, opening hours, prices, contacts. Real places in Tunis, completed by automatic collection from OpenStreetMap. |
+| **Study groups** | Create a group, get suggestions ranked by a match score out of 100 (speciality, level, age, city, free places), send a join request, accept or refuse requests while respecting the group's capacity. |
+| **Friends and chat** | Friend requests, a group chat created automatically, private chat between friends, sending files and images. |
+| **Exam documents** | Catalogue of national exams (engineering entrance exams, medicine and pharmacy, Bac…), upload of a PDF or image, automatic check before publication (real file type, text reading with OCR, duplicates, copyright, match with the subject and exam), download. |
+| **Owner area** | Claim a place with a 6-digit code sent by email ("This is my spot"), add a missing place, update its status (open, closed), free seats, opening hours and prices. |
+| **Account** | Sign-up for ages 18 and over, secure login (hashed passwords, JWT token), profile editing, account deletion. |
+
+### Technologies
+
+| Part | Technologies |
+|---|---|
+| Frontend | Flutter / Dart (Android, iOS, web), flutter_map + OpenStreetMap, geolocator, flutter_secure_storage |
+| Backend | Node.js 22, Express 5, JWT, bcrypt, Multer, pdf-parse, Tesseract (OCR), Nodemailer |
+| Database | MongoDB 7 with Mongoose (11 collections) |
+| Tools | GitHub, GitHub Codespaces, GitHub Actions (APK), Render (online server) |
+
+### Repository layout
+
+```
+StudySpot/
+├── backend/          REST API: Node.js + Express + MongoDB
+│   ├── src/          routes, middlewares, controllers, models, services
+│   ├── scripts/      demo data, place collection
+│   └── tests/        unit tests and API tests
+├── studyspot_app/    Flutter app
+│   ├── lib/          screens, API access, session
+│   └── test/         Flutter tests
+├── .devcontainer/    GitHub Codespaces setup
+└── .github/          GitHub Actions workflows (APK, online server)
+```
+
+### Demo accounts
+
+All accounts use the password **`password123`**.
+
+| Role | Email |
+|---|---|
+| Student | `yasmine@demo.tn` |
+| Student | `moslem.brahem@supcom.tn` |
+| Owner | `owner@demo.tn` |
+| Owner | `ranim.yahyaoui@supcom.ucar.tn` |
+
+---
+
+## 2. Quickest start: GitHub Codespaces (nothing to install)
 
 You only need a browser and a GitHub account.
 
-### See the app in your browser (GitHub Codespaces)
-
-1. On the repository page, click the green **Code** button, open the **Codespaces** tab, and click **Create codespace on main**.
-2. Wait. The first time takes about 10 minutes: it installs Node.js, MongoDB and Flutter and builds the app. You can watch the progress in the terminal at the bottom.
-3. When the terminal says **Study Spot is running!**, a new browser tab opens with the app. If it doesn't, open the **PORTS** tab and click the globe icon next to port 4000.
+1. On the repository page, click **Code** > **Codespaces** tab > **Create codespace on main**.
+2. Wait for the setup to finish (about 10 minutes the first time): Node.js, MongoDB and Flutter are installed, the database is filled and the app is built.
+3. When the terminal shows **Study Spot is running!**, the app opens in a new tab. If it doesn't: **PORTS** tab, globe icon next to port **4000**.
 4. Log in with `yasmine@demo.tn` / `password123`.
-
-Every time the codespace opens, it fills the demo data (`npm run seed` and `npm run seed:demo`), starts the server and prints what is in the database. Every new terminal shows the demo accounts and these commands (run them in `backend/`):
-
-| Command | What it does |
-| --- | --- |
-| `npm run demo` | Shows what is in the database: accounts, friends, owners and their spots, groups, documents |
-| `npm run seed` | Demo accounts, study groups and the real Tunis spots |
-| `npm run seed:demo` | Moslem and Yasmine as friends, two coworking spaces Ranim can claim, 3 documents |
-| `npm run demo:reset` | Before a demo: Ranim's two coworking spaces lose their owner, so **This is my spot** shows again |
-| `npm run dev` | Starts the server (already started when the codespace opens) |
-| `npm test` | Runs the backend tests |
-
-Demo accounts, all with the password `password123`: students `yasmine@demo.tn` and `moslem.brahem@supcom.tn`, owners `owner@demo.tn` and `ranim.yahyaoui@supcom.ucar.tn`. To see the list again: `bash .devcontainer/welcome.sh`.
-
-### Always-on server for the APK (free, no Codespace)
-
-The APK needs a server that is always reachable. `render.yaml` deploys the API for free on Render, with the database on MongoDB Atlas:
-
-1. **Database**: on https://www.mongodb.com/cloud/atlas create a free cluster, a database user, and in *Network Access* allow `0.0.0.0/0`. Copy the connection string (`mongodb+srv://...`) and add `/studyspot` before the `?`.
-2. **Server**: on https://render.com, *New > Blueprint*, pick this repository. Paste the connection string in `MONGODB_URI` and the Gmail app password in `SMTP_PASS`. The API is then at `https://studyspot-api.onrender.com` (or the name Render gives).
-3. **APK**: *Actions > Build Android app > Run workflow* with that address. The new APK works without any Codespace.
-
-On the free plan the server sleeps after 15 minutes without requests and takes about a minute to wake up: open `https://<your address>/api/health` once before a demo. Files uploaded by users are lost when it sleeps (the 3 demo documents are put back on every start).
-
-### Always-on server on Azure (no sleep)
-
-With Azure for Students (school email, no credit card), the API runs on Azure App Service with **Always On**, so the APK answers at once at any time and uploaded files are kept.
-
-1. **Database**: MongoDB Atlas free cluster, as above (`MONGODB_URI`).
-2. **Web App**: in the Azure portal, *Create > Web App*: Publish *Code*, Runtime *Node 22 LTS*, OS *Linux*, pricing plan *Basic B1*.
-3. **Settings** of the Web App:
-   - *Environment variables*: `MONGODB_URI`, `JWT_SECRET` (a random text of 32+ characters), `SMTP_PASS`, `NODE_ENV` = `production`, `UPLOAD_DIR` = `/home/uploads`, `SCM_DO_BUILD_DURING_DEPLOYMENT` = `false`.
-   - *Configuration > General settings*: Startup command `npm run seed && npm run seed:demo && npm start`, and **Always On** = On.
-4. **GitHub**: download the Web App's *publish profile*, then in this repository *Settings > Secrets and variables > Actions* add the secret `AZURE_WEBAPP_PUBLISH_PROFILE` (the file's content) and the variable `AZURE_WEBAPP_NAME` (the Web App's name).
-5. *Actions > Deploy API to Azure > Run workflow*. Check `https://<name>.azurewebsites.net/api/health`.
-6. *Actions > Build Android app > Run workflow* with `https://<name>.azurewebsites.net`.
-
-### Real emails for the claim codes (optional)
-
-Without any setting, the claim code ("This is my spot") is printed in the Codespace terminal on a `[dev mode]` line: copy it into the app. To send real codes, add these secrets at https://github.com/settings/codespaces (pick this repository), then restart the Codespace. `.devcontainer/secrets.sh` copies them into `backend/.env`, which never goes to GitHub.
-
-| Secret | For | Value |
-|---|---|---|
-| `SMTP_PASS` | email | the 16-letter [app password](https://myaccount.google.com/apppasswords) of `studyspot29@gmail.com`, the account that sends the codes (2-step verification must be on) |
-| `SMTP_USER` | email | only to send from another Gmail address |
-
-Claim codes are only sent by email. When the Codespace opens, the terminal says if codes go by real email or are printed. Email not arriving? Run `npm run test:email -- your@address` in `backend/`: it shows the settings, the exact error from Gmail, and sends a test email.
-
-Next time, open it from https://github.com/codespaces. It starts in about a minute. A codespace stops on its own after 30 minutes without use. GitHub gives free accounts a monthly allowance (about 60 hours on the default machine).
-
-In the web version, downloads (documents, chat files) go to your browser's Downloads folder. Uploading files uses phone features, so use the phone app for uploads. Everything else works.
-
-### Get the app on your Android phone
-
-The phone app needs the server, so start your codespace first (see above) and keep it open.
-
-1. In the codespace, copy the address printed after **Phone app address** (it ends with `-4000.app.github.dev`). In the **PORTS** tab, port 4000 must say **Public**. If it says Private, right-click it and choose **Port Visibility > Public**.
-2. On the repository page, click **Actions**, then **Build Android app** on the left, then **Run workflow**. Paste the address and click the green **Run workflow** button.
-3. Wait about 10 minutes, until the run has a green tick.
-4. On your phone, sign in to github.com in the browser, open the repository, tap **Releases**, then **studyspot.apk**. Open the downloaded file and allow "install unknown apps" when Android asks.
-
-The address stays the same as long as you keep the same codespace. If you delete it and create a new one, run step 2 again with the new address.
 
 ---
 
-## 1. Run the backend
+## 3. Installing and running the backend
 
-You need **Node.js 22+** and **MongoDB** (install MongoDB Community, or use a free MongoDB Atlas cluster).
+### Requirements
+
+- **Node.js 22** or newer
+- **MongoDB 7**: installed on the computer (MongoDB Community) or a free MongoDB Atlas cluster
+
+### Steps
 
 ```bash
+# 1. Go to the backend folder
 cd backend
+
+# 2. Install the dependencies
 npm install
-cp .env.example .env      # then open .env and fill it in (see below)
-npm run seed              # optional: demo accounts and groups, plus real Tunis coworking spaces, cafés and libraries
-npm run seed:demo         # optional: extra demo data (friends, owner with coworking spaces, documents)
-npm run dev               # starts on http://localhost:4000 and restarts when you edit src/
+
+# 3. Create the settings file from the template
+cp .env.example .env          # on Windows: copy .env.example .env
+
+# 4. Fill the database with the demo data
+npm run seed                  # accounts, groups and real places in Tunis
+npm run seed:demo             # friends, places to claim and 3 documents
+
+# 5. Start the server
+npm run dev                   # http://localhost:4000
 ```
 
-The demo accounts all use the password `password123`:
+Check that the server answers:
 
-- Student: `yasmine@demo.tn`
-- Owner: `owner@demo.tn`
+```bash
+curl http://localhost:4000/api/health
+# Expected answer: {"ok":true}
+```
 
-`npm run seed:demo` adds, with the same password:
+### The `.env` file
 
-- Student: `moslem.brahem@supcom.tn`, friend of `yasmine@demo.tn`
-- Owner: `ranim.yahyaoui@supcom.ucar.tn` (phone 53 090 039), and two coworking spaces in Ariana listed with her email and the demo phone 70 000 039. They have no owner yet: log in as Ranim, open one, tap **This is my spot** and enter the code sent to her email (printed in the server console when SMTP is not set)
-- Three approved documents (maths course, physics past paper, computer science TD)
-
-### What to put in `.env`
-
-| Setting | Needed? | What it does |
+| Variable | Required | What it does |
 |---|---|---|
-| `MONGODB_URI` | yes | Your MongoDB address |
-| `JWT_SECRET` | yes | Any long random text |
-| `SMTP_*` | for real claim codes | Sends the 6-digit claim codes by email. A Gmail account with an [app password](https://myaccount.google.com/apppasswords) works for free. Without it, codes are printed in the server console, which is fine for testing. |
-| `ANTHROPIC_API_KEY` | optional | Turns on the AI document check (see "Choices"). Without it, the free checker is used. |
-| `AI_MODEL` | optional | `claude-opus-5-5` by default. Set `claude-haiku-5-5` to pay less. |
+| `PORT` | no (4000 by default) | Server port |
+| `MONGODB_URI` | **yes** | MongoDB address, for example `mongodb://127.0.0.1:27017/studyspot` |
+| `JWT_SECRET` | **yes** | Random text of at least 32 characters, used to sign login tokens |
+| `SMTP_PASS` | no | Gmail app password, to send claim codes by email |
+| `ANTHROPIC_API_KEY` | no | Turns on the AI document check (otherwise the free check is used) |
+
+> **Without `SMTP_PASS`**, no email is sent: the 6-digit claim code is printed directly in the server terminal, on a `[dev mode]` line. This is enough for testing.
 
 ### Useful commands
 
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the server and restarts it when the code changes |
+| `npm start` | Starts the server (production) |
+| `npm test` | Runs the 20 backend tests (14 unit, 6 API; MongoDB must be running) |
+| `npm run demo` | Shows what is in the database: accounts, friends, places, groups, documents |
+| `npm run demo:reset` | Makes the demo places free again (the "This is my spot" button shows again) |
+| `npm run scrape:spots` | Runs the collection of places from OpenStreetMap |
+
+---
+
+## 4. Installing and running the frontend
+
+### Requirements
+
+- **Flutter SDK** (Dart 3.14 or newer), check with `flutter doctor`
+- Depending on the target: **Android Studio** (Android emulator), **Xcode** (iOS simulator, on Mac) or **Google Chrome** (web version)
+- The **backend running** (see part 3)
+
+### Steps
+
 ```bash
-npm test                     # 17 automated tests (the API tests need MongoDB running)
-npm run scrape:spots         # scrape coworking spaces, cafés and libraries now
-npm run scrape:references    # collect reference texts for the free document checker
-```
-
-The server scrapes on its own:
-
-- on the first start, when the database is empty;
-- then every 3 months (1 January, April, July and October at 3 AM Tunis time).
-
-Scraping runs in the background, so the API works while it runs. Each website has its own limits (40 pages, 8 minutes). A website that is down is skipped after 3 failed tries. Dead links on a website are counted, not printed one by one. If you prefer nodemon to `npm run dev`, `nodemon.json` already makes it ignore `node_modules` and `uploads`.
-
-## 2. Run the app
-
-You need the **Flutter SDK** (3.50 or newer) and Android Studio (for the Android emulator) or Xcode (for iOS).
-
-```bash
+# 1. Go to the app folder
 cd studyspot_app
+
+# 2. Install the dependencies
 flutter pub get
-flutter run                                                     # Android emulator
-flutter run --dart-define=API_BASE_URL=http://localhost:4000    # iOS simulator
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:4000 # real phone: use your PC's Wi-Fi IP
+
+# 3. Run the app (pick your target)
+flutter run                                                      # Android emulator
+flutter run --dart-define=API_BASE_URL=http://localhost:4000     # iOS simulator
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:4000   # browser
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:4000  # real phone
 ```
 
-The phone and the computer must be on the same Wi-Fi.
+### Server address
 
-To build an Android file you can install, run `flutter build apk --release`. The file is at `build/app/outputs/flutter-apk/app-release.apk`.
+The app reads the API address from `API_BASE_URL`:
 
----
+| Target | Address to use |
+|---|---|
+| Android emulator | nothing to set (`http://10.0.2.2:4000` by default, which is the computer seen from the emulator) |
+| iOS simulator | `http://localhost:4000` |
+| Browser | `http://localhost:4000` |
+| Real phone | `http://<computer's Wi-Fi IP address>:4000`; the phone and the computer must be on the same Wi-Fi |
 
-## 3. Choices I made (and why)
+### Building the Android APK
 
-### Chat: simple REST and polling, no Socket.IO
-Messages are saved with a normal `POST`. While a chat is open, the app asks `GET /messages?after=<last id>` every 3 seconds. This is the easiest approach to understand and debug. The cost is a delay of up to 3 seconds, which is fine for study chat.
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://<server-address>
+```
 
-- **Group chat:** every group gets one automatically.
-- **Friend chat:** works only between friends. Students have a **Friends** tab: send or accept requests, and tap a friend to chat. Tapping a member in a group (or a name in a group chat) opens their profile with **Add friend**.
-- **Files and images:** both can be sent (up to 10 MB).
-- **WhatsApp:** a group admin can also add a WhatsApp group link, which only members can see.
+The file is created in `build/app/outputs/flutter-apk/app-release.apk`.
 
-### Accounts: 18+ only, and anyone can delete their account
-- **Age:** the birth date is required for students and owners at sign-up. Anyone under 18 gets "You must be 18 or older" (checked in the app and on the server, also when editing the profile).
-- **Delete my account** (Profile, asks for the password): groups the user created are deleted with their chat, they leave other groups, friendships and private chats are removed, their documents are deleted, and their old group messages show as "Deleted user". An owner's spots stay in the app without an owner.
-- **Group admin** can delete the group, and an **uploader** can delete their own document (both ask for confirmation).
+The APK can also be built without installing anything: on GitHub, **Actions** > **Build Android app** > **Run workflow**, giving the server address. The APK is then published in the repository's **Releases**.
 
-### Spots: scraping only, no RNE
-- **Sources:**
-  - **OpenStreetMap** (Overpass API) for coworking spaces, cafés and libraries in Tunisia. It is free and its licence (ODbL) allows reuse if you credit it. The map shows "© OpenStreetMap contributors".
-  - **workin.space**, Tunisia pages, for coworking details such as prices, amenities and photos.
-  - **The spot's own website**, read for an email or phone number when the other sources have none.
-  - **Nominatim** turns addresses into map positions, at 1 request per second as its rules require.
-- **Not scraped:** Google Maps, Facebook and Instagram, because their terms forbid it and they block scrapers.
-- **Polite scraping:** the scraper reads `robots.txt`, waits between requests and identifies itself.
-- **Every 3 months:** the scrape runs again. Anything the owner edited is kept, because the owner's data wins.
-- **Claiming a spot:** the owner presses "Claim". A 6-digit code is sent to the email or phone that was scraped for that spot. Entering the code makes them the owner. A code is sent only when someone asks for it, so no unsolicited messages are sent.
-- **Hidden spots:** spots with no email or phone can't be claimed, so they are not shown. A spot can only have one owner, so it can't be claimed twice.
-- **Owners can add spots** that scraping missed, and one owner can manage several spots.
-- **Availability:** Auto (from opening hours), Open or Closed, plus the number of free seats.
+### Tests
 
-### Document checking
-Every upload (PDF, JPEG or PNG, up to 25 MB) is checked before anyone can see it. The checks run in this order:
-
-1. **The file must really be a PDF or image.** The bytes are checked, not just the file name.
-2. **Text is read from it.** If the PDF is a scan or the file is a photo, OCR with **tesseract.js** reads it in French, English and Arabic. OCR is free and runs on your server.
-3. **Basic checks:** not a duplicate, no offensive words, no "all rights reserved" or copyright notices, and past papers must contain their session year.
-4. **The content must match the category chosen** (exam, track, subject, type). This can be done in two ways:
-   - **With an Anthropic API key:** Claude reads the text and answers "matches or not" with a confidence. Anything unclear is rejected, as you asked. **This costs money:** usually a few cents per document with Opus, and less with `AI_MODEL=claude-haiku-5-5`. You said you have no AI budget, so it is **off unless you add a key**.
-   - **Without a key (free fallback):** the free checker compares the text with keywords for each subject and exam. It also uses reference texts scraped from official and public exam sites (concours-ingenieurs.rnu.tn, the medicine and pharmacy faculty sites, bacweb.tn, devoir.tn, reviserbac.tn). It is decent at "is this maths or chemistry?" and "is this an exam?". It is weak at telling, for example, a Prépa MP maths paper from a Bac maths paper. When unsure it rejects, so some good documents will be rejected.
-
-The uploader sees the result and the reason in "My uploads".
-
-### Other choices
-- The design screenshots you sent were followed (colours, cards, pills, the screens for request sent, my groups, join requests and create group).
-- **Roles are fixed** at sign-up. Owners only see owner screens.
-- **Accepting into a full group** is refused automatically, with "Group is full. Try similar groups."
-- **The match score** is out of 100: speciality 40, level 25, age 15, city or online 10, free places 10.
-- **The old OCR/RNE owner verification was removed**, as you asked.
-
-### What I could not test here
-- **Live scraping:** my sandbox blocks the sites. The parsers were tested on saved copies of the pages, so run `npm run scrape:spots` once yourself.
-- **The AI check:** this needs your API key.
-- **The app on a phone:** there is no Android SDK here. The code passes `flutter analyze` with no issues and its unit tests pass.
+```bash
+flutter test      # 5 Flutter tests
+```
 
 ---
 
-## 4. GitHub (optional, but recommended)
+## 5. Online version (provided APK)
 
-GitHub keeps a copy of your code online, with the history of every change. If your computer breaks, nothing is lost, and you can show the project to others.
+The provided APK is connected to a server hosted for free on **Render**, with the database on **MongoDB Atlas**; it works without running anything.
 
-1. Create an account at https://github.com and click **New repository**. Name it `studyspot`, choose **Private**, and don't add a README.
-2. In this folder, run:
-   ```bash
-   git init
-   git add .
-   git commit -m "Study Spot first version"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/studyspot.git
-   git push -u origin main
-   ```
-3. The `.gitignore` file already keeps your `.env` (passwords and keys), `node_modules` and build files out of GitHub. Never remove `.env` from it.
-
+- On the free plan, the server goes to sleep after a period without activity. A GitHub Actions task calls it every 10 minutes to keep it awake. If it is asleep anyway, the first request can take up to a minute, then the app answers normally.
+- With the APK, the claim code for a place is sent to the place's real email address. To test claiming yourself, run the project locally or in Codespaces: the code is then printed in the server terminal.
+- The `render.yaml` file can deploy this server again (set `MONGODB_URI` and `SMTP_PASS` on Render).
